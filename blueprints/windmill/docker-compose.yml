@@ -28,6 +28,10 @@ services:
       - MODE=server
       - WINDMILL_ADMIN_EMAIL=${WINDMILL_ADMIN_EMAIL}
       - WINDMILL_ADMIN_PASSWORD=${WINDMILL_ADMIN_PASSWORD}
+    volumes:
+      # Filled here by one container. The workers start together, and filling it
+      # together fails ("file exists").
+      - windmill-worker-cache:/tmp/windmill/cache
     entrypoint: ["sh", "-c"]
     command:
       - |
