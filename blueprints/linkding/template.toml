@@ -1,7 +1,7 @@
 [variables]
 main_domain = "${domain}"
 superuser_password = "${password:32}"
-csrf_trusted_origins = "${domain}"
+csrf_trusted_origins = "https://${main_domain}"
 db_password = "${password:32}"
 
 [config]
@@ -12,7 +12,7 @@ host = "${main_domain}"
 
 [config.env]
 LD_CONTEXT_PATH = ""
-LD_SUPERUSER_NAME = ""
+LD_SUPERUSER_NAME = "admin"
 LD_SUPERUSER_PASSWORD = "${superuser_password}"
 LD_DISABLE_BACKGROUND_TASKS = "False"
 LD_DISABLE_URL_VALIDATION = "False"

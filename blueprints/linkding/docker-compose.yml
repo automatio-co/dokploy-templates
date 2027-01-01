@@ -2,6 +2,7 @@ services:
   linkding:
     image: sissbruecker/linkding:latest
     restart: unless-stopped
+    env_file: .env
     expose:
       - 9090
     volumes:
