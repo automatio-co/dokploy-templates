@@ -1,7 +1,7 @@
 {
   "id": "windmill",
   "name": "Windmill",
-  "version": "latest",
+  "version": "1.924.2",
   "description": "A developer platform to build production-grade workflows and internal apps. Open-source alternative to Airplane, Retool, and GitHub Actions.",
   "logo": "windmill.svg",
   "links": {

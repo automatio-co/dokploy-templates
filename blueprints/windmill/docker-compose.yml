@@ -15,22 +15,62 @@ services:
       timeout: 5s
       retries: 5
 
+  # Runs once before Windmill is reachable: it prepares the database and gives
+  # the first account a password of its own. Later runs find that done and end.
+  windmill-setup:
+    image: ghcr.io/windmill-labs/windmill:1.924.2
+    restart: "no"
+    depends_on:
+      windmill-postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - MODE=server
+      - WINDMILL_ADMIN_EMAIL=${WINDMILL_ADMIN_EMAIL}
+      - WINDMILL_ADMIN_PASSWORD=${WINDMILL_ADMIN_PASSWORD}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        windmill &
+        exec node -e '
+        const api = (path, body, token) =>
+          fetch("http://127.0.0.1:8000/api" + path, {
+            method: body ? "POST" : "GET",
+            headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) },
+            body: body && JSON.stringify(body),
+          });
+        (async () => {
+          const until = Date.now() + 300000;
+          while (!(await api("/version").catch(() => null))?.ok) {
+            if (Date.now() > until) throw new Error("Windmill did not start");
+            await new Promise((done) => setTimeout(done, 1000));
+          }
+          const login = await api("/auth/login", { email: process.env.WINDMILL_ADMIN_EMAIL, password: "changeme" });
+          const answer = await login.text();
+          if (/invalid login/i.test(answer)) return console.log("The first account already has its own password");
+          if (!login.ok) throw new Error("sign-in answered " + login.status + " " + answer);
+          const change = await api("/users/setpassword", { password: process.env.WINDMILL_ADMIN_PASSWORD }, answer);
+          if (!change.ok) throw new Error("the password change answered " + change.status);
+          console.log("The first account has its own password");
+        })().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(1); });
+        '
+
   windmill-server:
-    image: ghcr.io/windmill-labs/windmill:main
+    image: ghcr.io/windmill-labs/windmill:1.924.2
 
     restart: unless-stopped
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - MODE=server
-      - BASE_URL=http://${WINDMILL_HOST}
+      - BASE_URL=https://${WINDMILL_HOST}
     depends_on:
-      windmill-postgres:
-        condition: service_healthy
+      windmill-setup:
+        condition: service_completed_successfully
     volumes:
       - windmill-worker-logs:/tmp/windmill/logs
 
   windmill-worker:
-    image: ghcr.io/windmill-labs/windmill:main
+    image: ghcr.io/windmill-labs/windmill:1.924.2
     deploy:
       replicas: 3
       resources:
@@ -44,15 +84,15 @@ services:
       - MODE=worker
       - WORKER_GROUP=default
     depends_on:
-      windmill-postgres:
-        condition: service_healthy
+      windmill-setup:
+        condition: service_completed_successfully
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - windmill-worker-cache:/tmp/windmill/cache
       - windmill-worker-logs:/tmp/windmill/logs
 
   windmill-worker-native:
-    image: ghcr.io/windmill-labs/windmill:main
+    image: ghcr.io/windmill-labs/windmill:1.924.2
     deploy:
       replicas: 1
       resources:
@@ -68,8 +108,8 @@ services:
       - NUM_WORKERS=8
       - SLEEP_QUEUE=200
     depends_on:
-      windmill-postgres:
-        condition: service_healthy
+      windmill-setup:
+        condition: service_completed_successfully
     volumes:
       - windmill-worker-logs:/tmp/windmill/logs
 
