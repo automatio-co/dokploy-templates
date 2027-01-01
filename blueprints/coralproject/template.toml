@@ -7,7 +7,7 @@ SIGNING_SECRET = "${password:45}"
 [config]
 [[config.domains]]
 serviceName = "coral"
-port = 3000
+port = 5000
 host = "${DOMAIN}"
 
 [config.env]

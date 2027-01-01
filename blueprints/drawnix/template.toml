@@ -4,7 +4,7 @@ main_domain = "${domain}"
 [config]
 [[config.domains]]
 serviceName = "drawnix"
-port = 3000
+port = 80
 host = "${main_domain}"
 
 [config.env]

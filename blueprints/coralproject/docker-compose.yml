@@ -2,7 +2,7 @@ services:
   coral:
     image: coralproject/talk:9.7.0
     expose:
-      - "3000"
+      - "5000"
     environment:
       - MONGODB_URI=${MONGODB_URI}
       - REDIS_URI=${REDIS_URI}
