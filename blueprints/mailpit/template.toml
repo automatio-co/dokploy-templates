@@ -1,6 +1,7 @@
 [variables]
 main_domain = "${domain}"
-default_password = "${password}"
+ui_password = "${password:32}"
+smtp_password = "${password:32}"
 
 [config]
 mounts = []
@@ -9,3 +10,9 @@ mounts = []
 serviceName = "mailpit"
 port = 8_025
 host = "${main_domain}"
+
+[config.env]
+UI_USERNAME = "admin"
+UI_PASSWORD = "${ui_password}"
+SMTP_USERNAME = "mailpit"
+SMTP_PASSWORD = "${smtp_password}"
