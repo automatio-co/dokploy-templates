@@ -5,6 +5,9 @@ services:
     environment:
       - TZ=${TZ}
       - DB_CONN=sqlite
+      # Read at the first start only. Afterwards, change it in the app itself.
+      - ADMIN_USER=${ADMIN_USER}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - ../files/statping-ng:/app
     expose:

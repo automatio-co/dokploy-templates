@@ -1,5 +1,6 @@
 [variables]
 main_domain = "${domain}"
+admin_password = "${password:32}"
 
 [config]
 mounts = []
@@ -11,3 +12,5 @@ host = "${main_domain}"
 [config.env]
 TZ = "UTC"
 DB_CONN = "sqlite"
+ADMIN_USER = "admin"
+ADMIN_PASSWORD = "${admin_password}"
