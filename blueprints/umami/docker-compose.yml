@@ -1,4 +1,45 @@
 services:
+  # Runs once before Umami is reachable: it prepares the database and gives the
+  # first account a password of its own. Later runs find that done and end.
+  setup:
+    image: ghcr.io/umami-software/umami:3.4.1
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://umami:${DB_PASSWORD}@db:5432/umami
+      DATABASE_TYPE: postgresql
+      APP_SECRET: ${APP_SECRET}
+      UMAMI_ADMIN_USERNAME: ${UMAMI_ADMIN_USERNAME}
+      UMAMI_ADMIN_PASSWORD: ${UMAMI_ADMIN_PASSWORD}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        sh scripts/start-docker.sh &
+        exec node -e '
+        const api = (path, body, token) =>
+          fetch("http://127.0.0.1:3000/api" + path, {
+            method: body ? "POST" : "GET",
+            headers: { "content-type": "application/json", authorization: "Bearer " + token },
+            body: body && JSON.stringify(body),
+          });
+        (async () => {
+          const until = Date.now() + 300000;
+          while (!(await api("/heartbeat").catch(() => null))?.ok) {
+            if (Date.now() > until) throw new Error("Umami did not start");
+            await new Promise((done) => setTimeout(done, 1000));
+          }
+          const login = await api("/auth/login", { username: "admin", password: "umami" });
+          if (login.status === 401) return console.log("The first account already has its own password");
+          if (!login.ok) throw new Error("sign-in answered " + login.status);
+          const { token } = await login.json();
+          const change = await api("/me/password", { currentPassword: "umami", newPassword: process.env.UMAMI_ADMIN_PASSWORD }, token);
+          if (!change.ok) throw new Error("the password change answered " + change.status);
+          console.log("The first account has its own password");
+        })().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(1); });
+        '
+
   umami:
     image: ghcr.io/umami-software/umami:3.4.1
     restart: always
@@ -10,6 +51,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: postgresql://umami:${DB_PASSWORD}@db:5432/umami
       DATABASE_TYPE: postgresql

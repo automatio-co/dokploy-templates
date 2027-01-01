@@ -1,6 +1,6 @@
 services:
   stirling-pdf:
-    image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest
+    image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:3.6.3
     expose:
       - 8080
     volumes:
@@ -10,7 +10,11 @@ services:
       - stirling_pdf_logs:/logs/
       - stirling_pdf_pipeline:/pipeline/
     environment:
-      - DOCKER_ENABLE_SECURITY=false
+      - DOCKER_ENABLE_SECURITY=true
+      - SECURITY_ENABLELOGIN=true
+      # Read at the first start only. Afterwards, change it in the app itself.
+      - SECURITY_INITIALLOGIN_USERNAME=${SECURITY_INITIALLOGIN_USERNAME}
+      - SECURITY_INITIALLOGIN_PASSWORD=${SECURITY_INITIALLOGIN_PASSWORD}
       - LANGS=en_GB
 volumes:
   stirling_pdf_trainingdata:

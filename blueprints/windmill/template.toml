@@ -1,6 +1,7 @@
 [variables]
 main_domain = "${domain}"
 postgres_password = "${password}"
+admin_password = "${password:32}"
 
 [[config.domains]]
 serviceName = "windmill-caddy"
@@ -10,6 +11,8 @@ host = "${main_domain}"
 [config.env]
 WINDMILL_HOST = "${main_domain}"
 POSTGRES_PASSWORD = "${postgres_password}"
+WINDMILL_ADMIN_EMAIL = "admin@windmill.dev"
+WINDMILL_ADMIN_PASSWORD = "${admin_password}"
 DATABASE_URL = "postgres://postgres:${postgres_password}@windmill-postgres/windmill?sslmode=disable"
 
 [[config.mounts]]

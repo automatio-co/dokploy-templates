@@ -2,6 +2,24 @@ services:
   changedetection:
     image: ghcr.io/dgtlmoon/changedetection.io:0.49
     restart: unless-stopped
+    environment:
+      LOGIN_PASSWORD: ${LOGIN_PASSWORD}
+    # The app reads its password as SALTED_PASS: base64 of a 32-byte salt and the
+    # PBKDF2 of the password. Made here from LOGIN_PASSWORD, so that the one
+    # place to change it stays the environment.
+    command:
+      - sh
+      - -c
+      - |
+        SALTED_PASS=$$(python -c '
+        import base64, hashlib, os
+        password = os.environ["LOGIN_PASSWORD"].encode()
+        assert password, "LOGIN_PASSWORD is empty"
+        salt = hashlib.sha256(b"salt:" + password).digest()
+        print(base64.b64encode(salt + hashlib.pbkdf2_hmac("sha256", password, salt, 100000)).decode())
+        ') || exit 1
+        export SALTED_PASS
+        exec python ./changedetection.py -d /datastore
     expose:
       - 5000
     volumes:

@@ -1,7 +1,7 @@
 {
   "id": "stirling",
   "name": "Stirling PDF",
-  "version": "0.30.1",
+  "version": "3.6.3",
   "description": "A locally hosted one-stop shop for all your PDF needs",
   "logo": "stirling.svg",
   "links": {
