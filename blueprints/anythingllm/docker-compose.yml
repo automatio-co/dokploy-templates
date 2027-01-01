@@ -6,6 +6,9 @@ services:
       - 3001
     environment:
       - STORAGE_DIR=/app/server/storage
+      # One password for the whole app, until its owner turns on several users.
+      - AUTH_TOKEN=${LOGIN_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
     volumes:
       - storage:/app/server/storage
     cap_add:
