@@ -1,7 +1,7 @@
 {
   "id": "ontime",
   "name": "Ontime",
-  "version": "v3.8.0",
+  "version": "4.16.1",
   "description": "Ontime is browser-based application that manages event rundowns, scheduliing and cuing",
   "logo": "ontime.png",
   "links": {
