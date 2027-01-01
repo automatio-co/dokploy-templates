@@ -54,6 +54,36 @@ services:
       timeout: 5s
       retries: 5
 
+  # Runs once before the web page is reachable: it gives the first account a
+  # password of its own. Later runs find that done and end.
+  setup:
+    image: postgres:16-alpine
+    restart: "no"
+    depends_on:
+      zabbix-server-pgsql:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      ZABBIX_ADMIN_USERNAME: ${ZABBIX_ADMIN_USERNAME}
+      ZABBIX_ADMIN_PASSWORD: ${ZABBIX_ADMIN_PASSWORD}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        tries=0
+        until [ "$$(psql -tAc "select count(*) from dbversion" 2>/dev/null)" = 1 ] && [ "$$(psql -tAc "select count(*) from users where username = 'Admin'" 2>/dev/null)" = 1 ]; do
+          tries=$$((tries + 1))
+          [ $$tries -gt 150 ] && echo "Zabbix did not prepare its database" && exit 1
+          sleep 2
+        done
+        psql -v ON_ERROR_STOP=1 -v name="$$ZABBIX_ADMIN_USERNAME" -v password="$$ZABBIX_ADMIN_PASSWORD" <<'SQL'
+        create extension if not exists pgcrypto;
+        update users set passwd = crypt(:'password', gen_salt('bf', 10))
+          where username = :'name' and passwd = crypt('zabbix', passwd);
+        SQL
+
   zabbix-web-nginx-pgsql:
     image: zabbix/zabbix-web-nginx-pgsql:alpine-7.4-latest
     restart: unless-stopped
@@ -68,6 +98,8 @@ services:
     depends_on:
       zabbix-server-pgsql:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     expose:
       - 8080
     healthcheck:

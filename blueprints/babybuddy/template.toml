@@ -1,6 +1,7 @@
 [variables]
 main_domain = "${domain}"
 secret_key = "${password:32}"
+admin_password = "${password:32}"
 time_zone = "America/New_York"
 
 [config]
@@ -12,4 +13,23 @@ host = "${main_domain}"
 [config.env]
 DOMAIN = "${main_domain}"
 SECRET_KEY = "${secret_key}"
-TIME_ZONE = "${time_zone}" 
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "${admin_password}"
+TIME_ZONE = "${time_zone}"
+
+[[config.mounts]]
+filePath = "first-login.sh"
+content = """
+#!/usr/bin/with-contenv bash
+# Gives the first account a password of its own, before the app is reachable.
+# Once that is done, or its owner changed it, this finds nothing to do.
+cd /app/www/public && exec s6-setuidgid abc env DJANGO_SETTINGS_MODULE=babybuddy.settings.base python3 manage.py shell -c '
+import os
+from django.contrib.auth import get_user_model
+user = get_user_model().objects.filter(username=os.environ["ADMIN_USERNAME"]).first()
+if user and user.check_password("admin"):
+    user.set_password(os.environ["ADMIN_PASSWORD"])
+    user.save()
+    print("The first account has its own password")
+'
+"""

@@ -1,6 +1,7 @@
 [variables]
 main_domain = "${domain}"
 postgres_password = "${password:32}"
+admin_password = "${password:32}"
 
 [config]
 
@@ -13,5 +14,7 @@ host = "${main_domain}"
 POSTGRES_DB = "zabbix"
 POSTGRES_USER = "zabbix"
 POSTGRES_PASSWORD = "${postgres_password}"
+ZABBIX_ADMIN_USERNAME = "Admin"
+ZABBIX_ADMIN_PASSWORD = "${admin_password}"
 PHP_TZ = "UTC"
 ZBX_SERVER_NAME = "Dokploy Zabbix Monitoring"

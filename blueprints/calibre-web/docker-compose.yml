@@ -8,6 +8,9 @@ services:
       - TZ=Etc/UTC
       # - DOCKER_MODS=linuxserver/mods:universal-calibre # optional
       - OAUTHLIB_RELAX_TOKEN_SCOPE=1 # optional
+      # Read at the first start only. Afterwards, change it in the app itself.
+      - ADMIN_USERNAME=${ADMIN_USERNAME}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - calibre-config:/config
       - calibre-books:/books
