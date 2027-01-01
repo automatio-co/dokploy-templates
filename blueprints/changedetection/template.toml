@@ -1,7 +1,10 @@
 [variables]
 main_domain = "${domain}"
+login_password = "${password:32}"
 
 [config]
+env = ["LOGIN_PASSWORD=${login_password}"]
+
 [[config.domains]]
 serviceName = "changedetection"
 port = 5000
