@@ -1,7 +1,7 @@
 {
   "id": "owncast",
   "name": "Owncast",
-  "version": "latest",
+  "version": "0.3.0",
   "description": "Owncast is a self-hosted live video streaming and chat server for use with existing broadcasting software.",
   "logo": "owncast.png",
   "links": {

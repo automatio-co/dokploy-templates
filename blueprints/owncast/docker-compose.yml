@@ -1,7 +1,12 @@
 
 services:
   owncast:
-    image: owncast/owncast:latest
+    image: owncast/owncast:0.3.0
+    # Owncast takes its admin password as an argument only, at every start: the
+    # one place to change it is the environment.
+    command: ["--adminpassword", "${OWNCAST_ADMIN_PASSWORD}"]
+    environment:
+      - OWNCAST_ADMIN_USERNAME=${OWNCAST_ADMIN_USERNAME} # fixed in Owncast, here for the reader
     restart: unless-stopped
     volumes:
       - owncast-data:/app/data
