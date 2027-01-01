@@ -1,8 +1,32 @@
 services:
-  dozzle:
-    image: amir20/dozzle:latest
-    restart: unless-stopped
+  # Dozzle reads its users from a file. This writes it once, before Dozzle starts.
+  setup:
+    image: httpd:2.4-alpine
+    restart: "no"
+    environment:
+      - DOZZLE_USERNAME=${DOZZLE_USERNAME}
+      - DOZZLE_PASSWORD=${DOZZLE_PASSWORD}
     volumes:
+      - dozzle-data:/data
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        [ -s /data/users.yml ] && exit 0
+        hash=$$(htpasswd -nbBC 11 "$$DOZZLE_USERNAME" "$$DOZZLE_PASSWORD" | cut -d: -f2)
+        printf 'users:\n  "%s":\n    name: "%s"\n    password: "%s"\n' "$$DOZZLE_USERNAME" "$$DOZZLE_USERNAME" "$$hash" > /data/users.yml
+  dozzle:
+    image: amir20/dozzle:v11.6.7
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      - DOZZLE_AUTH_PROVIDER=simple
+    volumes:
+      - dozzle-data:/data
       - /var/run/docker.sock:/var/run/docker.sock:ro
     expose:
       - 8080
+volumes:
+  dozzle-data: {}
