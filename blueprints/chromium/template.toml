@@ -1,7 +1,12 @@
 [variables]
+login_password = "${password:32}"
 
 [config]
 [[config.domains]]
 serviceName = "chromium"
 port = 3000
-host = "${domain}" 
+host = "${domain}"
+
+[config.env]
+LOGIN_USER = "admin"
+LOGIN_PASSWORD = "${login_password}"
