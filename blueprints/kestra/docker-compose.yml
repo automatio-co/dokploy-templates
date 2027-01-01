@@ -6,13 +6,13 @@ volumes:
 
 services:
   postgres:
-    image: postgres
+    image: postgres:17
     volumes:
       - postgres-data:/var/lib/postgresql/data
     environment:
       POSTGRES_DB: kestra
       POSTGRES_USER: kestra
-      POSTGRES_PASSWORD: k3str4
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
       interval: 30s
@@ -38,13 +38,13 @@ services:
             url: jdbc:postgresql://postgres:5432/kestra
             driverClassName: org.postgresql.Driver
             username: kestra
-            password: k3str4
+            password: ${POSTGRES_PASSWORD}
         kestra:
           server:
             basicAuth:
-              enabled: false
-              username: "admin@localhost.dev" # it must be a valid email address
-              password: k3str4p@ss
+              enabled: true
+              username: "${LOGIN_EMAIL}" # it must be a valid email address
+              password: ${LOGIN_PASSWORD}
           repository:
             type: postgres
           storage:
@@ -56,7 +56,7 @@ services:
           tasks:
             tmpDir:
               path: /tmp/kestra-wd/tmp
-          url: http://localhost:8080/
+          url: https://${DOMAIN}/
     expose:
       - "8080"
       - "8081"
