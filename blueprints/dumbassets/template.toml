@@ -1,6 +1,6 @@
 [variables]
 main_domain = "${domain}"
-default_pin = "${password:4}"
+login_password = "${randomPort}${randomPort}"
 
 [config]
 mounts = []
@@ -14,8 +14,8 @@ NODE_ENV = "production"
 DEBUG = "false"
 SITE_TITLE = "DumbAssets"
 BASE_URL = "https://${main_domain}"
-DUMBASSETS_PIN = "${default_pin}"
-ALLOWED_ORIGINS = "*"
+LOGIN_PASSWORD = "${login_password}"
+ALLOWED_ORIGINS = "https://${main_domain}"
 DEMO_MODE = "false"
 APPRISE_URL = ""
 CURRENCY_CODE = "USD"

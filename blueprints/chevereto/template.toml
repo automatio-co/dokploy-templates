@@ -5,7 +5,7 @@ db_password = "${password:16}"
 [config]
 [[config.domains]]
 serviceName = "chevereto"
-port = 80
+port = 8080
 host = "${main_domain}"
 
 [config.env]

@@ -2,6 +2,17 @@ services:
   dumbassets:
     image: dumbwareio/dumbassets:latest
     restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      DEBUG: ${DEBUG}
+      SITE_TITLE: ${SITE_TITLE}
+      BASE_URL: ${BASE_URL}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      DEMO_MODE: ${DEMO_MODE}
+      APPRISE_URL: ${APPRISE_URL}
+      CURRENCY_CODE: ${CURRENCY_CODE}
+      CURRENCY_LOCALE: ${CURRENCY_LOCALE}
+      DUMBASSETS_PIN: ${LOGIN_PASSWORD}
     expose:
       - 3000
     volumes:

@@ -14,5 +14,4 @@ services:
       # - --api-timeout=60s
       # - --chromium-auto-start
       - --api-enable-basic-auth
-      - --api-disable-health-check-logging
     restart: unless-stopped

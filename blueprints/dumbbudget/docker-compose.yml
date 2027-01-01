@@ -2,6 +2,13 @@ services:
   dumbbudget:
     image: dumbwareio/dumbbudget:latest
     restart: unless-stopped
+    environment:
+      BASE_URL: ${BASE_URL}
+      CURRENCY: ${CURRENCY}
+      SITE_TITLE: ${SITE_TITLE}
+      INSTANCE_NAME: ${INSTANCE_NAME}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      DUMBBUDGET_PIN: ${LOGIN_PASSWORD}
     expose:
       - 3000
     volumes:
