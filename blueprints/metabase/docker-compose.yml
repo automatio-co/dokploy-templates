@@ -17,8 +17,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    # Healthy only when an account exists. The address opens when this is
+    # healthy, so nobody reaches Metabase's setup before its owner is made.
     healthcheck:
-      test: curl --fail -I http://localhost:3000/api/health || exit 1
+      test: curl -fsS http://localhost:3000/api/session/properties | grep -q '"has-user-setup":true'
       interval: 15s
       timeout: 5s
       retries: 20
@@ -30,7 +32,7 @@ services:
     restart: on-failure
     depends_on:
       metabase:
-        condition: service_healthy
+        condition: service_started
     environment:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
@@ -38,6 +40,7 @@ services:
       - /bin/sh
       - -ec
       - |
+        until curl -fsS -o /dev/null http://metabase:3000/api/health; do sleep 2; done
         said=$$(curl -fsS http://metabase:3000/api/session/properties)
         case "$$said" in
           *'"has-user-setup":true'*) echo "there is an owner"; exit 0 ;;

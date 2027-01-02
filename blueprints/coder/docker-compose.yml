@@ -16,8 +16,10 @@ services:
       - CODER_ACCESS_URL=https://${CODER_HOST}
       - CODER_HTTP_ADDRESS=0.0.0.0:7080
       - CODER_PG_CONNECTION_URL=postgresql://coder:${POSTGRES_PASSWORD}@db/coder?sslmode=disable
+    # Answers 404 until an account exists. The address opens when this is
+    # healthy, so nobody reaches Coder before its owner is made.
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:7080/healthz"]
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:7080/api/v2/users/first"]
       interval: 10s
       timeout: 5s
       retries: 30
