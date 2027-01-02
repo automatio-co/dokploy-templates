@@ -1,0 +1,20 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+owner_password = "${password:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "webtrees"
+port = 80
+host = "${main_domain}"
+
+[config.env]
+WEBTREES_DOMAIN = "${main_domain}"
+WT_NAME = "Administrator"
+WT_USER = "admin"
+WT_EMAIL = "admin@example.com"
+WT_PASS = "${owner_password}"
+DB_PASSWORD = "${db_password}"

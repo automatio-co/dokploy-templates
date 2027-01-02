@@ -1,17 +1,66 @@
 services:
-  # First-run setup: the admin account is created on the /first_run page,
-  # which asks for the one-time Boot Code printed in this container's
-  # startup logs ("Boot Code: ..."). Open the container logs in Dokploy
-  # to read it.
-  pwpush:
-    image: pglombardo/pwpush:2.20.3
-    restart: unless-stopped
+  # Runs once before Password Pusher is reachable: it prepares the database and
+  # makes the owner's account with a password of its own, so nobody needs the
+  # boot code from the logs. Later runs find an account and end.
+  setup:
+    image: pglombardo/pwpush:2.21.0
+    restart: "no"
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - SECRET_KEY_BASE=${SECRET_KEY_BASE}
+      DATABASE_URL: sqlite3:storage/db/production.sqlite3
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      PWPUSH_MASTER_KEY: ${PWPUSH_MASTER_KEY}
+      PWPUSH_ADMIN_EMAIL: ${PWPUSH_ADMIN_EMAIL}
+      PWPUSH_ADMIN_PASSWORD: ${PWPUSH_ADMIN_PASSWORD}
+    volumes:
+      - pwpush-storage:/opt/PasswordPusher/storage
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        bundle exec rake db:migrate
+        bundle exec rails runner '
+          if User.any?
+            puts "There is an account already"
+          else
+            User.create!(
+              email: ENV.fetch("PWPUSH_ADMIN_EMAIL"),
+              password: ENV.fetch("PWPUSH_ADMIN_PASSWORD"),
+              password_confirmation: ENV.fetch("PWPUSH_ADMIN_PASSWORD"),
+              admin: true
+            )
+            puts "The account of the owner is ready"
+          end
+        '
+
+  pwpush:
+    image: pglombardo/pwpush:2.21.0
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: sqlite3:storage/db/production.sqlite3
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      # Encrypts what people push. Without it the app uses the key that stands
+      # in its public source.
+      PWPUSH_MASTER_KEY: ${PWPUSH_MASTER_KEY}
+      PWP__HOST_DOMAIN: ${PWPUSH_DOMAIN}
+      PWP__HOST_PROTOCOL: https
+      PWP__OVERRIDE_BASE_URL: https://${PWPUSH_DOMAIN}
+      # Only people with an account push; everyone opens a link they were given.
+      PWP__ALLOW_ANONYMOUS: ${PWP__ALLOW_ANONYMOUS}
+      PWP__DISABLE_SIGNUPS: ${PWP__DISABLE_SIGNUPS}
+    volumes:
+      - pwpush-storage:/opt/PasswordPusher/storage
     expose:
       - "5100"
-    volumes:
-      - pwpush-db:/opt/PasswordPusher/db
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5100/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
 volumes:
-  pwpush-db:
+  pwpush-storage: {}

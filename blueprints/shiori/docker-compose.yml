@@ -1,13 +1,57 @@
 services:
-  shiori:
-    image: ghcr.io/go-shiori/shiori:v1.8.0-2-g585ea34
-    restart: unless-stopped
-    expose:
-      - "8080"
+  # Runs once before Shiori is reachable. Shiori creates its first account as
+  # shiori/gopher, which is in its public manual; this gives that account a name
+  # and a password of its own. Later runs find that done and end.
+  setup:
+    image: ghcr.io/go-shiori/shiori:alpine-v1.8.0-5-g9a9a426
+    restart: "no"
     environment:
-      - SHIORI_DIR=/srv/shiori
+      SHIORI_DIR: /srv/shiori
+      SHIORI_HTTP_SECRET_KEY: ${SHIORI_HTTP_SECRET_KEY}
+      SHIORI_ADMIN_USERNAME: ${SHIORI_ADMIN_USERNAME}
+      SHIORI_ADMIN_PASSWORD: ${SHIORI_ADMIN_PASSWORD}
     volumes:
       - shiori-data:/srv/shiori
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        done=/srv/shiori/.owner-ready
+        if [ -e "$$done" ]; then echo "The owner has an account already"; exit 0; fi
+        shiori server --address 127.0.0.1 --port 8080 >/tmp/server.log 2>&1 &
+        until wget -q -O /dev/null http://127.0.0.1:8080/system/liveness; do
+          kill -0 $$! || { cat /tmp/server.log; exit 1; }
+          sleep 1
+        done
+        # call <method> <path> <body> [token]: prints the whole answer
+        call() {
+          { printf '%s %s HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Type: application/json\r\nAuthorization: Bearer %s\r\nContent-Length: %s\r\n\r\n%s' \
+              "$$1" "$$2" "$$4" "$${#3}" "$$3"; sleep 3; } | nc 127.0.0.1 8080
+        }
+        login() { call POST /api/v1/auth/login "{\"username\":\"$$1\",\"password\":\"$$2\"}"; }
+        token=$$(login shiori gopher | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+        if [ -n "$$token" ]; then
+          call PATCH /api/v1/auth/account "{\"old_password\":\"gopher\",\"new_password\":\"$$SHIORI_ADMIN_PASSWORD\",\"username\":\"$$SHIORI_ADMIN_USERNAME\"}" "$$token" >/dev/null
+        fi
+        # Only a sign-in with the new name and password counts as done.
+        case "$$(login "$$SHIORI_ADMIN_USERNAME" "$$SHIORI_ADMIN_PASSWORD")" in
+          "HTTP/1.1 200"*) touch "$$done"; echo "The owner's account is ready" ;;
+          *) echo "The first password was not changed"; exit 1 ;;
+        esac
+
+  shiori:
+    image: ghcr.io/go-shiori/shiori:v1.8.0-5-g9a9a426
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      SHIORI_DIR: /srv/shiori
+      SHIORI_HTTP_SECRET_KEY: ${SHIORI_HTTP_SECRET_KEY}
+    volumes:
+      - shiori-data:/srv/shiori
+    expose:
+      - "8080"
 
 volumes:
-  shiori-data:
+  shiori-data: {}

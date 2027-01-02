@@ -2,19 +2,24 @@
 main_domain = "${domain}"
 db_root_password = "${password:32}"
 db_password = "${password:32}"
-app_secret = "${password:32}"
-from_email = "wallabag@example.com"
+app_secret = "${password:48}"
+owner_password = "${password:32}"
 
 [config]
+mounts = []
+
 [[config.domains]]
 serviceName = "wallabag"
 port = 80
 host = "${main_domain}"
 
 [config.env]
-MYSQL_ROOT_PASSWORD = "${db_root_password}"
-SYMFONY__ENV__DATABASE_PASSWORD = "${db_password}"
-SYMFONY__ENV__DOMAIN_NAME = "http://${main_domain}"
-SYMFONY__ENV__FROM_EMAIL = "${from_email}"
-SYMFONY__ENV__SERVER_NAME = "wallabag"
-SYMFONY__ENV__SECRET = "${app_secret}"
+WALLABAG_DOMAIN = "${main_domain}"
+WALLABAG_ADMIN_USERNAME = "admin"
+WALLABAG_ADMIN_EMAIL = "admin@example.com"
+WALLABAG_ADMIN_PASSWORD = "${owner_password}"
+WALLABAG_SECRET = "${app_secret}"
+DB_PASSWORD = "${db_password}"
+DB_ROOT_PASSWORD = "${db_root_password}"
+SYMFONY__ENV__MAILER_DSN = "null://null"
+SYMFONY__ENV__FROM_EMAIL = "wallabag@example.com"

@@ -1,0 +1,17 @@
+{
+  "id": "webtrees",
+  "name": "webtrees",
+  "version": "2.2.9",
+  "description": "Genealogy for the whole family, your tree online: people, photos and documents in one place, which relatives can read and edit with you. It opens GEDCOM files from other programs.",
+  "logo": "webtrees.png",
+  "links": {
+    "github": "https://github.com/fisharebest/webtrees",
+    "website": "https://webtrees.net/",
+    "docs": "https://webtrees.net/faq/"
+  },
+  "tags": [
+    "family-tree",
+    "family",
+    "self-hosted"
+  ]
+}
