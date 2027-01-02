@@ -1,5 +1,17 @@
+[variables]
+main_domain = "${domain}"
+secret_key = "${password:64}"
+owner_password = "${password:32}"
+
 [config]
+mounts = []
+
 [[config.domains]]
 serviceName = "shiori"
 port = 8080
-host = "${domain}"
+host = "${main_domain}"
+
+[config.env]
+SHIORI_ADMIN_USERNAME = "admin"
+SHIORI_ADMIN_PASSWORD = "${owner_password}"
+SHIORI_HTTP_SECRET_KEY = "${secret_key}"

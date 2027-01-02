@@ -1,0 +1,21 @@
+[variables]
+main_domain = "${domain}"
+db_password = "${password:32}"
+secret_key = "${password:64}"
+admin_password = "${password:32}"
+
+[config]
+mounts = []
+
+[[config.domains]]
+serviceName = "gitea"
+port = 3000
+host = "${main_domain}"
+
+[config.env]
+GITEA_DOMAIN = "${main_domain}"
+GITEA_SECRET_KEY = "${secret_key}"
+GITEA_ADMIN_USERNAME = "admin"
+GITEA_ADMIN_EMAIL = "admin@example.com"
+GITEA_ADMIN_PASSWORD = "${admin_password}"
+POSTGRES_PASSWORD = "${db_password}"

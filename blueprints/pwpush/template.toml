@@ -1,15 +1,22 @@
 [variables]
 main_domain = "${domain}"
-secret_key_base = "${password:64}"
+secret_key_base = "${hash:128}"
+master_key = "${hash:64}"
+admin_password = "${password:32}"
 
 [config]
-env = [
-  "DATABASE_URL=sqlite3:/opt/PasswordPusher/db/db.sqlite3",
-  "SECRET_KEY_BASE=${secret_key_base}",
-]
 mounts = []
 
 [[config.domains]]
 serviceName = "pwpush"
 port = 5100
 host = "${main_domain}"
+
+[config.env]
+PWPUSH_DOMAIN = "${main_domain}"
+SECRET_KEY_BASE = "${secret_key_base}"
+PWPUSH_MASTER_KEY = "${master_key}"
+PWPUSH_ADMIN_EMAIL = "admin@example.com"
+PWPUSH_ADMIN_PASSWORD = "${admin_password}"
+PWP__ALLOW_ANONYMOUS = "false"
+PWP__DISABLE_SIGNUPS = "true"

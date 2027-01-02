@@ -1,13 +1,13 @@
 {
   "id": "shiori",
   "name": "Shiori",
-  "version": "v1.8.0-2-g585ea34",
-  "description": "Shiori is a simple self-hosted bookmark manager with offline archive support and a web interface.",
-  "logo": "shiori.svg",
+  "version": "1.8.0-5-g9a9a426",
+  "description": "A simple bookmark manager that keeps a copy of each page, so you can read it when the original is gone.",
+  "logo": "shiori.png",
   "links": {
     "github": "https://github.com/go-shiori/shiori",
-    "website": "https://go-shiori.github.io/shiori/",
-    "docs": "https://go-shiori.github.io/shiori/"
+    "website": "https://github.com/go-shiori/shiori",
+    "docs": "https://github.com/go-shiori/shiori/tree/master/docs"
   },
   "tags": [
     "bookmarks",

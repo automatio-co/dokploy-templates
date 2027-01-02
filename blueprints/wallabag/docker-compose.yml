@@ -1,62 +1,104 @@
 services:
-  wallabag:
-    image: wallabag/wallabag:2.6.14
-    restart: unless-stopped
-    expose:
-      - "80"
+  # Runs once before wallabag is reachable: it makes the database and gives the
+  # owner's account, which wallabag creates as wallabag/wallabag, a name and a
+  # password of its own. Later runs only bring the database up to date.
+  setup:
+    image: wallabag/wallabag:2.6.19
+    restart: "no"
+    healthcheck:
+      disable: true
     depends_on:
       wallabag-db:
         condition: service_healthy
-      wallabag-redis:
-        condition: service_healthy
     environment:
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
-      - SYMFONY__ENV__DATABASE_DRIVER=pdo_mysql
-      - SYMFONY__ENV__DATABASE_HOST=wallabag-db
-      - SYMFONY__ENV__DATABASE_PORT=3306
-      - SYMFONY__ENV__DATABASE_NAME=wallabag
-      - SYMFONY__ENV__DATABASE_USER=wallabag
-      - SYMFONY__ENV__DATABASE_PASSWORD=${SYMFONY__ENV__DATABASE_PASSWORD}
-      - SYMFONY__ENV__DATABASE_CHARSET=utf8mb4
-      - SYMFONY__ENV__DATABASE_TABLE_PREFIX=wallabag_
-      - SYMFONY__ENV__MAILER_DSN=smtp://127.0.0.1
-      - SYMFONY__ENV__FROM_EMAIL=${SYMFONY__ENV__FROM_EMAIL}
-      - SYMFONY__ENV__DOMAIN_NAME=${SYMFONY__ENV__DOMAIN_NAME}
-      - SYMFONY__ENV__SERVER_NAME=${SYMFONY__ENV__SERVER_NAME}
-      - SYMFONY__ENV__SECRET=${SYMFONY__ENV__SECRET}
-      - SYMFONY__ENV__REDIS_HOST=wallabag-redis
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      SYMFONY__ENV__DATABASE_DRIVER: pdo_mysql
+      SYMFONY__ENV__DATABASE_HOST: wallabag-db
+      SYMFONY__ENV__DATABASE_PORT: "3306"
+      SYMFONY__ENV__DATABASE_NAME: wallabag
+      SYMFONY__ENV__DATABASE_USER: wallabag
+      SYMFONY__ENV__DATABASE_PASSWORD: ${DB_PASSWORD}
+      SYMFONY__ENV__DATABASE_CHARSET: utf8mb4
+      SYMFONY__ENV__DOMAIN_NAME: https://${WALLABAG_DOMAIN}
+      SYMFONY__ENV__SECRET: ${WALLABAG_SECRET}
+      WALLABAG_ADMIN_USERNAME: ${WALLABAG_ADMIN_USERNAME}
+      WALLABAG_ADMIN_EMAIL: ${WALLABAG_ADMIN_EMAIL}
+      WALLABAG_ADMIN_PASSWORD: ${WALLABAG_ADMIN_PASSWORD}
+    volumes:
+      - wallabag-data:/var/www/wallabag/data
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        ask() { MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -h wallabag-db -uroot -sse "$$1"; }
+        for i in $$(seq 30); do ask "SELECT 1" >/dev/null 2>&1 && break; sleep 2; done
+        # The owner's account has its own address once all steps below are done.
+        # Until then nobody has used wallabag, so an unfinished start begins anew.
+        ready=0
+        tables=$$(ask "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='wallabag' AND table_name IN ('wallabag_user','wallabag_entry')")
+        if [ "$$tables" = 2 ]; then
+          ready=$$(ask "SELECT (SELECT COUNT(*) FROM wallabag.wallabag_user WHERE email <> 'wallabag@wallabag.io') + (SELECT COUNT(*) FROM wallabag.wallabag_entry)")
+        fi
+        if [ "$$ready" = 0 ]; then
+          ask "DROP DATABASE IF EXISTS wallabag; DROP USER IF EXISTS 'wallabag'@'%'"
+        fi
+        /entrypoint.sh migrate
+        if [ "$$ready" = 0 ]; then
+          su nobody -s /bin/sh -c 'php bin/console fos:user:change-password --env=prod wallabag "$$WALLABAG_ADMIN_PASSWORD"'
+          ask "UPDATE wallabag.wallabag_user SET username='$$WALLABAG_ADMIN_USERNAME', username_canonical=LOWER('$$WALLABAG_ADMIN_USERNAME'), email='$$WALLABAG_ADMIN_EMAIL', email_canonical=LOWER('$$WALLABAG_ADMIN_EMAIL') WHERE username='wallabag'"
+          echo "The owner's account is ready"
+        fi
+
+  wallabag:
+    image: wallabag/wallabag:2.6.19
+    restart: unless-stopped
+    depends_on:
+      wallabag-db:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    environment:
+      SYMFONY__ENV__DATABASE_DRIVER: pdo_mysql
+      SYMFONY__ENV__DATABASE_HOST: wallabag-db
+      SYMFONY__ENV__DATABASE_PORT: "3306"
+      SYMFONY__ENV__DATABASE_NAME: wallabag
+      SYMFONY__ENV__DATABASE_USER: wallabag
+      SYMFONY__ENV__DATABASE_PASSWORD: ${DB_PASSWORD}
+      SYMFONY__ENV__DATABASE_CHARSET: utf8mb4
+      SYMFONY__ENV__DOMAIN_NAME: https://${WALLABAG_DOMAIN}
+      SYMFONY__ENV__SERVER_NAME: wallabag
+      SYMFONY__ENV__SECRET: ${WALLABAG_SECRET}
+      # Nobody can sign up; the owner adds people.
+      SYMFONY__ENV__FOSUSER_REGISTRATION: "false"
+      SYMFONY__ENV__MAILER_DSN: ${SYMFONY__ENV__MAILER_DSN}
+      SYMFONY__ENV__FROM_EMAIL: ${SYMFONY__ENV__FROM_EMAIL}
     volumes:
       - wallabag-images:/var/www/wallabag/web/assets/images
+      - wallabag-data:/var/www/wallabag/data
+    healthcheck:
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
+    expose:
+      - "80"
 
   wallabag-db:
-    image: mariadb:11.4
+    image: mariadb:11.8
     restart: unless-stopped
     environment:
-      # Only the root password is set on purpose: the wallabag entrypoint
-      # creates the database and user and runs `wallabag:install` itself.
-      # Pre-creating the database (MARIADB_DATABASE) makes the entrypoint
-      # skip the install, leaving an empty schema and a persistent HTTP 500.
-      - MARIADB_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      # wallabag makes its own database and user, so only root is set here.
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
-      - wallabag-db-data:/var/lib/mysql
+      - wallabag-db:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 20s
+      interval: 5s
       timeout: 5s
-      retries: 10
-
-  wallabag-redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    volumes:
-      - wallabag-redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 20s
-      timeout: 5s
-      retries: 10
+      retries: 30
+      start_period: 15s
 
 volumes:
-  wallabag-images:
-  wallabag-db-data:
-  wallabag-redis-data:
+  wallabag-images: {}
+  wallabag-data: {}
+  wallabag-db: {}

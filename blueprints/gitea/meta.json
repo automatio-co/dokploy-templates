@@ -1,0 +1,18 @@
+{
+  "id": "gitea",
+  "name": "Gitea",
+  "version": "29.0.0",
+  "description": "Your own place for code: Git repositories with issues, pull requests, a wiki and packages, for you and the people you add.",
+  "logo": "gitea.svg",
+  "links": {
+    "github": "https://github.com/go-gitea/gitea",
+    "website": "https://about.gitea.com/",
+    "docs": "https://docs.gitea.com/"
+  },
+  "tags": [
+    "git",
+    "scm",
+    "developer-tools",
+    "self-hosted"
+  ]
+}

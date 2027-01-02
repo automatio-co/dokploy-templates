@@ -1,0 +1,127 @@
+services:
+  # Runs once before webtrees is reachable: it goes through the setup wizard
+  # inside this container and makes the owner's account with a password of its
+  # own, so no visitor meets the wizard. Later runs find that done and end.
+  setup:
+    image: ghcr.io/nathanvaughn/webtrees:2.2.9
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      webtrees-db:
+        condition: service_healthy
+    environment:
+      LANG: en-US
+      BASE_URL: https://${WEBTREES_DOMAIN}
+      PRETTY_URLS: "true"
+      DB_TYPE: mysql
+      DB_HOST: webtrees-db
+      DB_PORT: "3306"
+      DB_NAME: webtrees
+      DB_USER: webtrees
+      DB_PASS: ${DB_PASSWORD}
+      DB_PREFIX: wt_
+      WT_NAME: ${WT_NAME}
+      WT_USER: ${WT_USER}
+      WT_EMAIL: ${WT_EMAIL}
+      WT_PASS: ${WT_PASS}
+    volumes:
+      - webtrees-data:/var/www/webtrees/data
+    entrypoint: ["python3", "-c"]
+    command:
+      - |
+        import importlib.util, os, socket, subprocess, sys, time
+        done = "/var/www/webtrees/data/.owner-ready"
+        if os.path.exists(done):
+            print("webtrees has an owner already")
+            sys.exit(0)
+        def ask(sql):
+            client = ["mariadb", "--skip-ssl", "-h", "webtrees-db", "-u", "webtrees", "-sN", "-e", sql]
+            return subprocess.run(client, env={**os.environ, "MYSQL_PWD": os.environ["DB_PASS"]}, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+        # A start that was stopped half way begins anew. Nobody has used it yet.
+        ask("CREATE DATABASE IF NOT EXISTS webtrees")
+        if ask("SHOW TABLES FROM webtrees LIKE 'wt_individuals'") and ask("SELECT COUNT(*) FROM webtrees.wt_individuals") != "0":
+            sys.exit("The database holds a family tree, but the files that belong to it are missing")
+        ask("CREATE OR REPLACE DATABASE webtrees")
+        if os.path.exists("/var/www/webtrees/data/config.ini.php"):
+            os.remove("/var/www/webtrees/data/config.ini.php")
+        # The image's own start script, used part by part.
+        spec = importlib.util.spec_from_file_location("image_start", "/docker-entrypoint.py")
+        start = importlib.util.module_from_spec(spec)
+        sys.modules["image_start"] = start
+        spec.loader.exec_module(start)
+        # It sends the wizard's answers at once; wait until the page is up.
+        send = start.retry_urlopen
+        def send_when_up(url, data):
+            for _ in range(60):
+                try:
+                    socket.create_connection(("127.0.0.1", 80), 1).close()
+                    break
+                except OSError:
+                    time.sleep(1)
+            send(url, data)
+        start.retry_urlopen = send_when_up
+        start.perms()
+        start.php_ini()
+        start.setup_wizard()
+        if not os.path.isfile(start.CONFIG_FILE):
+            sys.exit("The setup wizard did not finish")
+        start.update_config_file()
+        # The proxy in front names each visitor's own address in this header.
+        start.set_config_value("trusted_headers", "x-forwarded-for")
+        start.set_config_value("trusted_proxies", "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16")
+        # Visitors cannot ask for an account; the owner adds people.
+        subprocess.run(["php", "index.php", "site-setting", "USE_REGISTRATION_MODULE", "0"], check=True)
+        start.perms()
+        open(done, "w").close()
+        print("The owner's account is ready")
+
+  webtrees:
+    image: ghcr.io/nathanvaughn/webtrees:2.2.9
+    restart: unless-stopped
+    depends_on:
+      webtrees-db:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    environment:
+      LANG: en-US
+      BASE_URL: https://${WEBTREES_DOMAIN}
+      PRETTY_URLS: "true"
+      DB_TYPE: mysql
+      DB_HOST: webtrees-db
+      DB_PORT: "3306"
+      DB_NAME: webtrees
+      DB_USER: webtrees
+      DB_PASS: ${DB_PASSWORD}
+      DB_PREFIX: wt_
+    volumes:
+      - webtrees-data:/var/www/webtrees/data
+    healthcheck:
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+    expose:
+      - "80"
+
+  webtrees-db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: webtrees
+      MARIADB_USER: webtrees
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - webtrees-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+volumes:
+  webtrees-data: {}
+  webtrees-db: {}

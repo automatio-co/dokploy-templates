@@ -1,9 +1,9 @@
 {
   "id": "wallabag",
   "name": "wallabag",
-  "version": "2.6.14",
-  "description": "wallabag is a self-hosted read-it-later application for saving, classifying, and reading web articles.",
-  "logo": "wallabag.svg",
+  "version": "2.6.19",
+  "description": "Save articles from the web and read them later without ads, in the browser, in the phone apps or on an e-reader.",
+  "logo": "wallabag.png",
   "links": {
     "github": "https://github.com/wallabag/wallabag",
     "website": "https://wallabag.org/",
