@@ -1,16 +1,38 @@
 services:
+  # Connections from outside are encrypted. This makes the certificate once; a
+  # client has to be told to accept it, because no authority signed it.
+  certificate:
+    image: alpine/openssl:3.5.10
+    restart: "no"
+    environment:
+      - SERVER_HOST=${SERVER_HOST}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /tls/server.crt ]; then
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
+            -subj "/CN=pgdog" -addext "subjectAltName=DNS:$$SERVER_HOST" \
+            -keyout /tls/server.key -out /tls/server.crt
+          chown -R 0:0 /tls
+        fi
+    volumes:
+      - tls:/tls
+
   postgres-pgdog:
     image: ${PGDOG_IMAGE}
     restart: unless-stopped
-    # Uncomment 'ports' settings below to enable external access
-    # ports:
-    #   - "6432:6432"
+    ports:
+      # postgresql://<user>:<password>@<server address>:6432/postgres?sslmode=require
+      - "6432:6432"
     volumes:
       - ../files/pgdog.toml:/pgdog/pgdog.toml
       - ../files/users.toml:/pgdog/users.toml
+      - tls:/tls:ro
     environment:
       - RUST_LOG=${RUST_LOG}
     depends_on:
+      certificate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
 
@@ -18,16 +40,17 @@ services:
     image: ${POSTGRES_IMAGE}
     restart: unless-stopped
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_USER=${ADMIN_USER}
+      - POSTGRES_PASSWORD=${ADMIN_PASSWORD}
       - POSTGRES_DB=${POSTGRES_DB}
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${ADMIN_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
 volumes:
   postgres-data:
+  tls:
