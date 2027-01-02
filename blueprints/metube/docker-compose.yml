@@ -1,8 +1,28 @@
 services:
   metube:
-    image: ghcr.io/alexta69/metube
+    # Always the newest: sites change, and an older one stops downloading.
+    image: ghcr.io/alexta69/metube:latest
     restart: unless-stopped
     expose:
       - 8081
     volumes:
       - ../files/downloads:/downloads
+  # metube has no sign-in of its own, so this one stands in front of it.
+  login:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - metube
+    environment:
+      - LOGIN_USERNAME=${LOGIN_USERNAME}
+      - LOGIN_PASSWORD=${LOGIN_PASSWORD}
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        LOGIN_HASH=$$(caddy hash-password --bcrypt-cost 11 --plaintext "$$LOGIN_PASSWORD") || exit 1
+        export LOGIN_HASH
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    expose:
+      - 8080

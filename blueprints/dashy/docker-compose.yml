@@ -1,10 +1,29 @@
 services:
   dashy:
-    image: lissy93/dashy:latest
+    image: lissy93/dashy:4.11.0
     restart: unless-stopped
     expose:
       - 8080
     volumes:
       - dashy-config:/app/user-data
+  # dashy has no sign-in of its own, so this one stands in front of it.
+  login:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - dashy
+    environment:
+      - LOGIN_USERNAME=${LOGIN_USERNAME}
+      - LOGIN_PASSWORD=${LOGIN_PASSWORD}
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        LOGIN_HASH=$$(caddy hash-password --bcrypt-cost 11 --plaintext "$$LOGIN_PASSWORD") || exit 1
+        export LOGIN_HASH
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    expose:
+      - 8080
 volumes:
   dashy-config: {}

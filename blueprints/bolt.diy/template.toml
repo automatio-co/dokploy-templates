@@ -2,14 +2,14 @@
 main_domain = "${domain}"
 
 [config]
-mounts = []
-
 [[config.domains]]
-serviceName = "app"
-port = 5173
+serviceName = "login"
+port = 8080
 host = "${main_domain}"
 
 [config.env]
+LOGIN_USERNAME = "${username}"
+LOGIN_PASSWORD = "${password:24}"
 GROQ_API_KEY = ""
 HuggingFace_API_KEY = ""
 OPENAI_API_KEY = ""
@@ -22,3 +22,20 @@ TOGETHER_API_KEY = ""
 TOGETHER_API_BASE_URL = ""
 AWS_BEDROCK_CONFIG = ""
 DEFAULT_NUM_CTX = 32768
+
+[[config.mounts]]
+filePath = "Caddyfile"
+content = """
+{
+	admin off
+	auto_https off
+}
+:8080 {
+	basic_auth {
+		{$LOGIN_USERNAME} {$LOGIN_HASH}
+	}
+	reverse_proxy app:5173 {
+		header_up Host localhost:5173
+	}
+}
+"""
