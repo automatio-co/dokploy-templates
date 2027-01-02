@@ -14,3 +14,5 @@ host = "${main_domain}"
 [config.env]
 POSTGRES_PASSWORD = "${postgres_password}"
 ADMIN_ACCESS_TOKEN = "${admin_access_token}"
+# Set this to "false" after your own account.
+USERS_ALLOW_REGISTRATION = "true"
