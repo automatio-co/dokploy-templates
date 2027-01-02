@@ -1,7 +1,7 @@
 {
   "id": "mediacms",
   "name": "MediaCMS",
-  "version": "9.10.2",
+  "version": "9.10.3",
   "description": "MediaCMS is an open-source video and media CMS. It is a modern, full-featured solution for managing and streaming media content.",
   "logo": "mediacms.svg",
   "links": {

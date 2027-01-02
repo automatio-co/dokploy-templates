@@ -30,6 +30,13 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    # Until an account exists, the sign-in page offers to make the owner's. The
+    # address opens when this is healthy, so nobody else gets to see that page.
+    healthcheck:
+      test: curl -fsS http://localhost:3000/account/signin | grep -q 'Enter your credentials to access the dashboard'
+      interval: 10s
+      timeout: 5s
+      retries: 30
 
   # Makes the owner's account once. Kener gives it to the first visitor, and
   # refuses this when somebody has an account already.
