@@ -1,11 +1,9 @@
 services:
   metabase:
-    image: metabase/metabase:v0.63.18
+    image: metabase/metabase:v0.66.4
     restart: unless-stopped
     expose:
       - 3000
-    volumes:
-      - /dev/urandom:/dev/random:ro
     environment:
       MB_DB_TYPE: postgres
       MB_DB_DBNAME: metabaseappdb
@@ -13,6 +11,9 @@ services:
       MB_DB_USER: metabase
       MB_DB_PASS: ${POSTGRES_PASSWORD}
       MB_DB_HOST: postgres
+      MB_ENCRYPTION_SECRET_KEY: ${MB_ENCRYPTION_SECRET_KEY}
+      MB_SITE_URL: ${MB_SITE_URL}
+      MB_ANON_TRACKING_ENABLED: "false"
     depends_on:
       postgres:
         condition: service_healthy
@@ -20,7 +21,32 @@ services:
       test: curl --fail -I http://localhost:3000/api/health || exit 1
       interval: 15s
       timeout: 5s
-      retries: 5
+      retries: 20
+
+  # Makes the owner's account once. Metabase gives it to the first visitor, and
+  # refuses this when somebody has an account already.
+  first-owner:
+    image: metabase/metabase:v0.66.4
+    restart: on-failure
+    depends_on:
+      metabase:
+        condition: service_healthy
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        said=$$(curl -fsS http://metabase:3000/api/session/properties)
+        case "$$said" in
+          *'"has-user-setup":true'*) echo "there is an owner"; exit 0 ;;
+        esac
+        token=$$(echo "$$said" | sed -n 's/.*"setup-token":"\([^"]*\)".*/\1/p')
+        curl -fsS -o /dev/null -H 'Content-Type: application/json' http://metabase:3000/api/setup \
+          -d '{"token":"'"$$token"'","user":{"first_name":"Owner","last_name":null,"email":"'"$$ADMIN_EMAIL"'","password":"'"$$ADMIN_PASSWORD"'"},"prefs":{"site_name":"Metabase","site_locale":"en"}}'
+        echo "first owner made"
+
   postgres:
     image: postgres:16
     restart: unless-stopped
@@ -34,6 +60,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U metabase -d metabaseappdb"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 20
+
 volumes:
   postgres-data:
