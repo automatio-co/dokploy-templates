@@ -7,14 +7,18 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - APP_URL=http://${DOMAIN}
+      - APP_URL=https://${DOMAIN}
       - DB_HOST=bookstack-db
       - DB_USERNAME=mariadb
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_DATABASE=bookstack
       - APP_KEY=${APP_KEY}
+      # Read at the first start only. Afterwards, change it in the app itself.
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - config:/config
+      - ../files/first-login.sh:/custom-cont-init.d/first-login.sh:ro
     depends_on:
       - bookstack-db
 

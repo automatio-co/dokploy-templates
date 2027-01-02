@@ -2,6 +2,7 @@
 main_domain = "${domain}"
 db_password = "${password:16}"
 app_key = "${password:32}"
+admin_password = "${password:32}"
 
 [config]
 [[config.domains]]
@@ -12,4 +13,25 @@ host = "${main_domain}"
 [config.env]
 DOMAIN = "${main_domain}"
 DB_PASSWORD = "${db_password}"
-APP_KEY = "${app_key}" 
+APP_KEY = "${app_key}"
+ADMIN_EMAIL = "admin@admin.com"
+ADMIN_PASSWORD = "${admin_password}"
+
+[[config.mounts]]
+filePath = "first-login.sh"
+content = """
+#!/usr/bin/with-contenv bash
+# Gives the first account a password of its own, before the app is reachable.
+# Once that is done, or its owner changed it, this finds nothing to do.
+exec php -r '
+$db = new PDO("mysql:host=" . getenv("DB_HOST") . ";dbname=" . getenv("DB_DATABASE"), getenv("DB_USERNAME"), getenv("DB_PASSWORD"));
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$find = $db->prepare("select id, password from users where email = ?");
+$find->execute([getenv("ADMIN_EMAIL")]);
+$user = $find->fetch();
+if ($user && password_verify("password", $user["password"])) {
+  $db->prepare("update users set password = ? where id = ?")->execute([password_hash(getenv("ADMIN_PASSWORD"), PASSWORD_BCRYPT), $user["id"]]);
+  echo "The first account has its own password\\n";
+}
+'
+"""

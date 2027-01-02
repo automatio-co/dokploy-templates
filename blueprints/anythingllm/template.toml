@@ -1,8 +1,14 @@
 [variables]
 main_domain = "${domain}"
+login_password = "${password:32}"
+jwt_secret = "${password:48}"
 
 [config]
 [[config.domains]]
 serviceName = "anythingllm"
 port = 3001
-host = "${main_domain}" 
+host = "${main_domain}"
+
+[config.env]
+LOGIN_PASSWORD = "${login_password}"
+JWT_SECRET = "${jwt_secret}"

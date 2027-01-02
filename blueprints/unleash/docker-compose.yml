@@ -11,6 +11,9 @@ services:
       DATABASE_URL: "postgres://${DB_USER}:${DB_PASSWORD}@db/${DB_NAME}"
       DATABASE_SSL: "false"
       LOG_LEVEL: "warn"
+      # Read at the first start only. Afterwards, change it in the app itself.
+      UNLEASH_DEFAULT_ADMIN_USERNAME: "${UNLEASH_DEFAULT_ADMIN_USERNAME}"
+      UNLEASH_DEFAULT_ADMIN_PASSWORD: "${UNLEASH_DEFAULT_ADMIN_PASSWORD}"
     depends_on:
       db:
         condition: service_healthy

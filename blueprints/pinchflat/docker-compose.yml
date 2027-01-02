@@ -1,6 +1,19 @@
 services:
   pinchflat:
     image: ghcr.io/kieraneglin/pinchflat:latest
+    environment:
+      TZ: ${TZ}
+      LOG_LEVEL: ${LOG_LEVEL}
+      UMASK: ${UMASK}
+      BASIC_AUTH_USERNAME: ${BASIC_AUTH_USERNAME}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD}
+      EXPOSE_FEED_ENDPOINTS: ${EXPOSE_FEED_ENDPOINTS}
+      ENABLE_IPV6: ${ENABLE_IPV6}
+      JOURNAL_MODE: ${JOURNAL_MODE}
+      TZ_DATA_DIR: ${TZ_DATA_DIR}
+      BASE_ROUTE_PATH: ${BASE_ROUTE_PATH}
+      YT_DLP_WORKER_CONCURRENCY: ${YT_DLP_WORKER_CONCURRENCY}
+      ENABLE_PROMETHEUS: ${ENABLE_PROMETHEUS}
     volumes:
       - ../files/config:/config
       - ../files/downloads:/downloads

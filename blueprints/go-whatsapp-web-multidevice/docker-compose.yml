@@ -8,11 +8,9 @@ services:
       - whatsapp:/app/storages
     command:
       - rest
-      - --basic-auth=${WA_USER}:${WA_PASSWORD}
+      - --basic-auth=${LOGIN_USER}:${LOGIN_PASSWORD}
       - --port=3080
-      - --debug=true
       - --os=Chrome
-      - --account-validation=false
 
 volumes:
   whatsapp:

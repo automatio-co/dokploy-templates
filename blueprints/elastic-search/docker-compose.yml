@@ -1,7 +1,7 @@
 # Once deployed, you can log in to Kibana using:
 #
 #   USERNAME: elastic
-#   PASSWORD: <ELASTIC_PASSWORD> (in environment variables)
+#   PASSWORD: <LOGIN_PASSWORD> (in environment variables)
 #
 # When using Cloudflare Tunnel or Proxy, you may need to temporarily add a
 # cache rule to "bypass cache" for your Kibana domain when updating. from an
@@ -12,7 +12,7 @@ services:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.5.3
     restart: unless-stopped
     environment:
-      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - ELASTIC_PASSWORD=${LOGIN_PASSWORD}
       - discovery.type=single-node
       - xpack.security.enabled=true
       - xpack.security.http.ssl.enabled=false
@@ -40,7 +40,6 @@ services:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
       - ELASTICSEARCH_USERNAME=kibana_system
       - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
-      - ELASTICSEARCH_PUBLICBASEURL=${ELASTICSEARCH_PUBLIC_URL}
       - SERVER_PUBLICBASEURL=${KIBANA_PUBLIC_URL}
       - XPACK_SECURITY_SECURECOOKIES=true
       - XPACK_SECURITY_ENCRYPTIONKEY=${KIBANA_SECURITY_ENCRYPTION_KEY}
@@ -66,8 +65,9 @@ services:
   setup:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.5.3
     environment:
-      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+      - ELASTIC_PASSWORD=${LOGIN_PASSWORD}
       - KIBANA_PASSWORD=${KIBANA_PASSWORD}
+      - LOGIN_USER=${LOGIN_USER}
     depends_on:
       elasticsearch:
         condition: service_healthy

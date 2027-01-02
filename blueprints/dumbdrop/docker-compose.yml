@@ -2,6 +2,17 @@ services:
   dumbdrop:
     image: dumbwareio/dumbdrop:latest
     restart: unless-stopped
+    environment:
+      UPLOAD_DIR: ${UPLOAD_DIR}
+      DUMBDROP_TITLE: ${DUMBDROP_TITLE}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE}
+      AUTO_UPLOAD: ${AUTO_UPLOAD}
+      BASE_URL: ${BASE_URL}
+      APPRISE_URL: ${APPRISE_URL}
+      APPRISE_MESSAGE: ${APPRISE_MESSAGE}
+      APPRISE_SIZE_UNIT: ${APPRISE_SIZE_UNIT}
+      ALLOWED_EXTENSIONS: ${ALLOWED_EXTENSIONS}
+      DUMBDROP_PIN: ${LOGIN_PASSWORD}
     expose:
       - 3000
     volumes:

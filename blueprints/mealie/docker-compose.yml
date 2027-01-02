@@ -1,6 +1,63 @@
 services:
+  # Runs once before Mealie is reachable: it prepares the data and gives the
+  # first account a password of its own. Later runs find that done and end.
+  setup:
+    image: ghcr.io/mealie-recipes/mealie:latest
+    restart: "no"
+    volumes:
+      - mealie-data:/app/data/
+    environment:
+      PUID: 1000
+      PGID: 1000
+      BASE_URL: ${BASE_URL}
+      DEFAULT_GROUP: ${DEFAULT_GROUP}
+      DEFAULT_HOUSEHOLD: ${DEFAULT_HOUSEHOLD}
+      TZ: ${TZ}
+      MEALIE_ADMIN_EMAIL: ${MEALIE_ADMIN_EMAIL}
+      MEALIE_ADMIN_PASSWORD: ${MEALIE_ADMIN_PASSWORD}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        /app/run.sh &
+        exec python3 -c '
+        import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+        def call(path, data=None, token=None, method=None, form=False):
+            headers = {"Authorization": "Bearer " + token} if token else {}
+            if data is not None:
+                headers["Content-Type"] = "application/x-www-form-urlencoded" if form else "application/json"
+                data = (urllib.parse.urlencode(data) if form else json.dumps(data)).encode()
+            request = urllib.request.Request("http://127.0.0.1:9000/api" + path, data, headers, method=method)
+            try:
+                with urllib.request.urlopen(request, timeout=30) as answer:
+                    return answer.status, answer.read().decode()
+            except urllib.error.HTTPError as error:
+                return error.code, ""
+            except OSError:
+                return 0, ""
+        until = time.time() + 300
+        while call("/app/about")[0] != 200:
+            if time.time() > until:
+                sys.exit("Mealie did not start")
+            time.sleep(1)
+        login = {"username": os.environ["MEALIE_ADMIN_EMAIL"], "password": "MyPassword"}
+        status, body = call("/auth/token", login, form=True)
+        if status == 401:
+            print("The first account already has its own password")
+            sys.exit(0)
+        if status != 200:
+            sys.exit("sign-in answered " + str(status))
+        change = {"currentPassword": "MyPassword", "newPassword": os.environ["MEALIE_ADMIN_PASSWORD"]}
+        status, _ = call("/users/password", change, json.loads(body)["access_token"], "PUT")
+        if status != 200:
+            sys.exit("the password change answered " + str(status))
+        print("The first account has its own password")
+        '
+
   mealie:
     image: ghcr.io/mealie-recipes/mealie:latest
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     deploy:
       resources:
         limits:

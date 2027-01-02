@@ -6,7 +6,7 @@ admin_password = "${password:16}"
 [config]
 [[config.domains]]
 serviceName = "pgadmin"
-port = 80
+port = 8080
 host = "${main_domain}"
 
 [config.env]

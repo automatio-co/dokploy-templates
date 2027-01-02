@@ -1,7 +1,7 @@
 [variables]
 main_domain = "${domain}"
 # PIN used to access the site
-dumbbudget_pin = "${password:16}"
+login_password = "${randomPort}${randomPort}"
 
 [config]
 mounts = []
@@ -11,13 +11,13 @@ port = 3000
 host = "${main_domain}"
 
 [config.env]
-DUMBBUDGET_PIN = "${dumbbudget_pin}"
-BASE_URL = "${main_domain}"
+LOGIN_PASSWORD = "${login_password}"
+BASE_URL = "https://${main_domain}"
 CURRENCY = "USD"
 SITE_TITLE = "DumbBudget"
 INSTANCE_NAME = ""
 # (OPTIONAL) Restrict origins - ex: https://subdomain.domain.tld
-ALLOWED_ORIGINS = "${main_domain}"
+ALLOWED_ORIGINS = "https://${main_domain}"
 
 # The named volume 'dumbbudget-data' is defined in the docker-compose.yml.
 # According to Dokploy's template examples, volumes declared in the compose

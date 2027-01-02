@@ -5,8 +5,8 @@ wa_password = "${password:32}"
 
 [config]
 env = [
-  "WA_USER=${wa_user}",
-  "WA_PASSWORD=${wa_password}"
+  "LOGIN_USER=${wa_user}",
+  "LOGIN_PASSWORD=${wa_password}"
 ]
 
 [[config.domains]]

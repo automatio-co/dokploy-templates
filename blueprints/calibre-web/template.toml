@@ -1,5 +1,6 @@
 [variables]
 main_domain = "${domain}"
+admin_password = "Aa1!${password:28}"
 
 [config]
 
@@ -14,12 +15,13 @@ PGID = "1000"
 TZ = "Etc/UTC"
 DOCKER_MODS = "linuxserver/mods:universal-calibre"
 OAUTHLIB_RELAX_TOKEN_SCOPE = "1"
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "${admin_password}"
 
 [[config.mounts]]
 filePath = "startup-scripts/metadata-db-generator.sh"
 content = """
-#!/bin/bash
-
+#!/usr/bin/with-contenv bash
 FILE=/books/metadata.db
 PUID=1000
 PGID=1000
@@ -35,5 +37,16 @@ else
     # this is needed for uploads, you can remove it if you don't want to allow uploads
     chown $PUID:$PGID /books
     echo "Permissions fixed, use /books as library path"
+fi
+"""
+
+[[config.mounts]]
+filePath = "startup-scripts/first-login.sh"
+content = """
+#!/usr/bin/with-contenv bash
+# Gives the first account a password of its own, before the app is reachable.
+DONE=/config/.first-login-set
+if [ ! -f "$DONE" ]; then
+  cd /app/calibre-web && CALIBRE_DBPATH=/config s6-setuidgid abc python3 cps.py -s "$ADMIN_USERNAME:$ADMIN_PASSWORD" && touch "$DONE"
 fi
 """

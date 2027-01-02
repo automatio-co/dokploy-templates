@@ -3,12 +3,15 @@ main_domain = "${domain}"
 db_name = "unleash"
 db_user = "unleash"
 db_password = "${password:32}"
+admin_password = "${password:32}"
 
 [config]
 env = [
   "DB_NAME=${db_name}",
   "DB_USER=${db_user}",
-  "DB_PASSWORD=${db_password}"
+  "DB_PASSWORD=${db_password}",
+  "UNLEASH_DEFAULT_ADMIN_USERNAME=admin",
+  "UNLEASH_DEFAULT_ADMIN_PASSWORD=${admin_password}"
 ]
 
 [[config.domains]]

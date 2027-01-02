@@ -4,7 +4,7 @@ main_domain = "${domain}"
 [config]
 [[config.domains]]
 serviceName = "cyberchef"
-port = 80
+port = 8080
 host = "${main_domain}"
 path = "/"
 

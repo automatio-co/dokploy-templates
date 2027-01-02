@@ -1,5 +1,6 @@
 [variables]
 main_domain = "${domain}"
+admin_password = "${password:32}"
 
 [config]
 mounts = []
@@ -9,3 +10,5 @@ port = 8080
 host = "${main_domain}"
 
 [config.env]
+OWNCAST_ADMIN_USERNAME = "admin"
+OWNCAST_ADMIN_PASSWORD = "${admin_password}"

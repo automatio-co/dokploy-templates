@@ -11,8 +11,12 @@ services:
       - CSRF_TRUSTED_ORIGINS=https://${DOMAIN}
       - TIME_ZONE=${TIME_ZONE:-UTC}
       - SECRET_KEY=${SECRET_KEY}
+      # Read at the first start only. Afterwards, change it in the app itself.
+      - ADMIN_USERNAME=${ADMIN_USERNAME}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - config:/config
+      - ../files/first-login.sh:/custom-cont-init.d/first-login.sh:ro
 
 volumes:
   config: {} 

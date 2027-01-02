@@ -11,6 +11,7 @@ SMTP_USER = ""
 SMTP_PASSWORD = ""
 API_DOCS = "False"
 ALLOW_SIGNUP = "false"
+admin_password = "${password:32}"
 
 [config]
 [[config.domains]]
@@ -22,6 +23,8 @@ host = "${main_domain}"
 BASE_URL = "${BASE_URL}"
 TZ = "${TZ}"
 DEFAULT_GROUP = "Home"
+MEALIE_ADMIN_EMAIL = "changeme@example.com"
+MEALIE_ADMIN_PASSWORD = "${admin_password}"
 DEFAULT_HOUSEHOLD = "Family"
 API_DOCS = "${API_DOCS}"
 SECURITY_MAX_LOGIN_ATTEMPTS = "10"

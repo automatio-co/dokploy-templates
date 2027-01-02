@@ -1,5 +1,7 @@
 [variables]
 main_domain = "${domain}"
+postgres_password = "${password:32}"
+login_password = "Aa1${password:20}"
 
 [config]
 mounts = []
@@ -10,3 +12,7 @@ host = "${main_domain}"
 
 
 [config.env]
+DOMAIN = "${main_domain}"
+POSTGRES_PASSWORD = "${postgres_password}"
+LOGIN_EMAIL = "admin@example.com"
+LOGIN_PASSWORD = "${login_password}"

@@ -1,6 +1,6 @@
 services:
   ontime:
-    image: getontime/ontime:v3.8.0
+    image: getontime/ontime:v4.16.1
     expose:
       - 4001
       - 8888
@@ -9,6 +9,7 @@ services:
       - ontime-data:/data/
     environment:
       - TZ
+      - SESSION_PASSWORD=${LOGIN_PASSWORD}
     restart: unless-stopped
 volumes:
   ontime-data:

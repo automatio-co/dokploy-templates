@@ -1,5 +1,6 @@
 [variables]
 main_domain = "${domain}"
+login_password = "${password:32}"
 
 [config]
 mounts = []
@@ -11,3 +12,4 @@ host = "${main_domain}"
 
 [config.env]
 TZ = "UTC"
+LOGIN_PASSWORD = "${login_password}"

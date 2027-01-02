@@ -5,8 +5,8 @@ main_domain = "${domain}"
 # Security & Authentication
 jwt_secret = "${password:64}"
 jwt_refresh_secret = "${password:64}"
-creds_key = "f34be427ebb29de8d88c107a71546019685ed8b241d8f2ed00c3df97ad2566f0"
-creds_iv = "e2341419ec3dd3d19b13a1a87fafcbfb"
+creds_key = "${hash:64}"
+creds_iv = "${hash:32}"
 meili_master_key = "${password:32}"
 
 # Database Configuration

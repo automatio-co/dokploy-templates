@@ -1,7 +1,8 @@
 [variables]
 libredesk_domain = "${domain}"
 
-libredesk_system_user_password = "${base64:32}"
+libredesk_system_user_password = "Aa1!${password:20}"
+libredesk_encryption_key = "${password:32}"
 
 pg_username = "${username}"
 pg_password = "${password:16}"
@@ -9,6 +10,7 @@ pg_database = "libredesk"
 
 [config]
 env = [
+    "LIBREDESK_SYSTEM_USER=System",
     "LIBREDESK_SYSTEM_USER_PASSWORD=${libredesk_system_user_password}",
     "POSTGRES_USER=${pg_username}",
     "POSTGRES_PASSWORD=${pg_password}",
@@ -32,6 +34,8 @@ log_level = "debug"
 env = "dev"
 # Whether to automatically check for application updates on start up, app updates are shown as a banner in the admin panel.
 check_updates = true
+# 32 characters, made for each server.
+encryption_key = "${libredesk_encryption_key}"
 
 # HTTP server.
 [app.server]
