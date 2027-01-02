@@ -90,7 +90,8 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-mypassword}
       - RAG_PORT=${RAG_PORT:-8000}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY}
+      # It does not start without one. File search works once a key is set.
+      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY:-${OPENAI_API_KEY:-not-set}}
       - GOOGLE_KEY=${GOOGLE_KEY}
       - RAG_GOOGLE_API_KEY=${RAG_GOOGLE_API_KEY}
       - JWT_SECRET=${JWT_SECRET}

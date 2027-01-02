@@ -1,22 +1,29 @@
 services:
   authorizer:
-    image: lakhansamani/authorizer:1.4.4
+    image: quay.io/authorizer/authorizer:2.5.4
     restart: unless-stopped
     expose:
       - 8080
-    environment:
-      - DATABASE_TYPE=postgres
-      - DATABASE_URL=postgres://postgres:${DB_PASSWORD}@authorizer-db:5432/authorizer?sslmode=disable
-      - REDIS_URL=redis://authorizer-redis:6379
-      - ADMIN_SECRET=${ADMIN_SECRET}
-      - JWT_SECRET=${JWT_SECRET}
-      - COOKIE_NAME=authorizer
-      - ACCESS_TOKEN_EXPIRY_TIME=86400
-      - REFRESH_TOKEN_EXPIRY_TIME=86400
-      - DISABLE_PLAYGROUND=true
+    # Version 2 reads its settings from the command line only.
+    command:
+      - --database-type=postgres
+      - --database-url=postgres://postgres:${DB_PASSWORD}@authorizer-db:5432/authorizer?sslmode=disable
+      - --redis-url=redis://authorizer-redis:6379
+      - --url=https://${DOMAIN}
+      - --allowed-origins=${ALLOWED_ORIGINS}
+      - --client-id=${CLIENT_ID}
+      - --client-secret=${CLIENT_SECRET}
+      # Signs its owner in to the dashboard at /dashboard.
+      - --admin-secret=${LOGIN_PASSWORD}
+      - --jwt-type=HS256
+      - --jwt-secret=${JWT_SECRET}
+      - --encryption-key=${ENCRYPTION_KEY}
+      - --enable-playground=false
     depends_on:
-      - authorizer-db
-      - authorizer-redis
+      authorizer-db:
+        condition: service_healthy
+      authorizer-redis:
+        condition: service_started
 
   authorizer-db:
     image: postgres:15-alpine
@@ -25,6 +32,11 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_DB=authorizer
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d authorizer"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     volumes:
       - db_data:/var/lib/postgresql/data
 
@@ -36,4 +48,4 @@ services:
 
 volumes:
   db_data: {}
-  redis_data: {} 
+  redis_data: {}

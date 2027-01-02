@@ -1,7 +1,7 @@
 {
   "id": "ryot",
   "name": "Ryot",
-  "version": "v7.10",
+  "version": "v11.1.0",
   "description": "A self-hosted platform for tracking various media types including movies, TV shows, video games, books, audiobooks, and more.",
   "logo": "ryot.png",
   "links": {

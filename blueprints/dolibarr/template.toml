@@ -5,6 +5,7 @@ db_user = "dolibarr"
 db_password = "${password:32}"
 db_root_password = "${password:32}"
 admin_password = "${password:32}"
+instance_unique_id = "${hash:64}"
 
 [config]
 env = [
@@ -13,7 +14,8 @@ env = [
   "DB_USER=${db_user}",
   "DB_PASSWORD=${db_password}",
   "DB_ROOT_PASSWORD=${db_root_password}",
-  "ADMIN_PASSWORD=${admin_password}"
+  "ADMIN_PASSWORD=${admin_password}",
+  "INSTANCE_UNIQUE_ID=${instance_unique_id}"
 ]
 mounts = []
 

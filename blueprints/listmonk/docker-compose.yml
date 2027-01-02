@@ -1,15 +1,13 @@
 services:
   db:
     image: postgres:17-alpine
-    expose:
-      - 5432
     environment:
       - POSTGRES_USER=listmonk
-      - POSTGRES_PASSWORD=listmonk
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_DB=listmonk
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U listmonk" ]
+      test: ["CMD-SHELL", "pg_isready -U listmonk"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -18,11 +16,11 @@ services:
 
   app:
     restart: unless-stopped
-    image: listmonk/listmonk:v5.0.0
+    image: listmonk/listmonk:v6.2.0
     environment:
       - LISTMONK_app__address=0.0.0.0:9000
       - LISTMONK_db__user=listmonk
-      - LISTMONK_db__password=listmonk
+      - LISTMONK_db__password=${DB_PASSWORD}
       - LISTMONK_db__database=listmonk
       - LISTMONK_db__host=db
       - LISTMONK_db__port=5432
@@ -31,17 +29,19 @@ services:
       - LISTMONK_db__max_idle=25
       - LISTMONK_db__max_lifetime=300s
       - TZ=Etc/UTC
+      # The first account. Read at the first start only.
+      - LISTMONK_ADMIN_USER=${LISTMONK_ADMIN_USER}
+      - LISTMONK_ADMIN_PASSWORD=${LISTMONK_ADMIN_PASSWORD}
     depends_on:
-      - db
-    command: [ sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''" ]
-      # --config (file) param is set to empty so that listmonk only uses the env vars (below) for config.
-      # --install --idempotent ensures that DB installation happens only once on an empty DB, on the first ever start.
-      # --upgrade automatically runs any DB migrations when a new image is pulled.
+      db:
+        condition: service_healthy
+    # The empty --config makes listmonk read its settings from the variables above.
+    # --install --idempotent prepares an empty database once.
+    # --upgrade runs the database migrations of a newer image.
+    command: [sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''"]
     volumes:
-      - ../files/config.toml:/listmonk/config.toml
       - listmonk-uploads:/listmonk/uploads
 
 volumes:
   listmonk-uploads:
   listmonk-data:
-    driver: local

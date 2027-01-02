@@ -1,22 +1,20 @@
 services:
   ryot-app:
-    image: ignisda/ryot:v7.10
-
+    image: ignisda/ryot:v11.1.0
     environment:
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@ryot-db:5432/postgres
       - SERVER_ADMIN_ACCESS_TOKEN=${ADMIN_ACCESS_TOKEN}
+      - USERS_ALLOW_REGISTRATION=${USERS_ALLOW_REGISTRATION:-true}
       - TZ=UTC
-      # Optional: Uncomment and set your pro key if you have one
-      # - SERVER_PRO_KEY=${SERVER_PRO_KEY}
+    volumes:
+      - ryot-storage:/home/ryot/storage
     depends_on:
       ryot-db:
         condition: service_healthy
     restart: always
-    pull_policy: always
 
   ryot-db:
     image: postgres:16-alpine
-
     volumes:
       - ryot-postgres-data:/var/lib/postgresql/data
     environment:
@@ -32,4 +30,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  ryot-postgres-data: 
+  ryot-storage:
+  ryot-postgres-data:

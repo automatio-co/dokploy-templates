@@ -1,12 +1,35 @@
 [variables]
 main_domain = "${domain}"
+admin_password = "${password:32}"
 
 [config]
-env = {}
-mounts = []
-
 [[config.domains]]
 serviceName = "jenkins"
 port = 8080
 host = "${main_domain}"
 
+[config.env]
+LOGIN_USERNAME = "admin"
+LOGIN_PASSWORD = "${admin_password}"
+
+[[config.mounts]]
+filePath = "first-login.groovy"
+content = """
+// Jenkins asks for a password before its setup starts, and writes that password
+// into a file on the server. This gives it the one its owner already has.
+// Once the setup is done the file is gone, and this does nothing.
+import hudson.security.HudsonPrivateSecurityRealm
+import jenkins.model.Jenkins
+
+def jenkins = Jenkins.get()
+def password = System.getenv("LOGIN_PASSWORD")
+def file = jenkins.setupWizard?.initialAdminPasswordFile
+def realm = jenkins.securityRealm
+if (password && !jenkins.installState.isSetupComplete() && file?.exists()
+    && realm instanceof HudsonPrivateSecurityRealm
+    && file.readToString().trim() != password) {
+  realm.createAccount("admin", password).save()
+  file.write(password + System.lineSeparator(), "UTF-8")
+  println "The setup opens with the owner's password"
+}
+"""
