@@ -2,6 +2,8 @@ services:
   bookstack:
     image: lscr.io/linuxserver/bookstack:26.12.1
     restart: unless-stopped
+    # The image runs a script of ours at its start only when it is executable.
+    entrypoint: ["/bin/sh", "-c", "install -D -m 755 /first-login.sh /custom-cont-init.d/first-login.sh && exec /init"]
     expose:
       - 80
     environment:
@@ -18,7 +20,7 @@ services:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - config:/config
-      - ../files/first-login.sh:/custom-cont-init.d/first-login.sh:ro
+      - ../files/first-login.sh:/first-login.sh:ro
     depends_on:
       - bookstack-db
 

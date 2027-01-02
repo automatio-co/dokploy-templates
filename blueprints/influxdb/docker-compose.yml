@@ -9,6 +9,8 @@ services:
       DOCKER_INFLUXDB_INIT_PASSWORD: ${ADMIN_PASSWORD}
       DOCKER_INFLUXDB_INIT_ORG: home
       DOCKER_INFLUXDB_INIT_BUCKET: home
+      # Its own numbers would otherwise be open to everyone at /metrics.
+      INFLUXD_METRICS_DISABLED: "true"
     volumes:
       - influxdb2-data:/var/lib/influxdb2
       - influxdb2-config:/etc/influxdb2

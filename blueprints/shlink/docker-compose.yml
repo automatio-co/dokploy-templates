@@ -1,8 +1,11 @@
 services:
   shlink:
     image: shlinkio/shlink:5.2.1
+    restart: unless-stopped
     environment:
-      - INITIAL_API_KEY=${INITIAL_API_KEY}
+      # The key a web client or a script signs in with. Read at the first start
+      # only: more keys, and taking one back, are made with `shlink api-key:…`.
+      - INITIAL_API_KEY=${ADMIN_PASSWORD}
       - DEFAULT_DOMAIN=${DEFAULT_DOMAIN}
       - IS_HTTPS_ENABLED=true
     volumes:
@@ -12,16 +15,10 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-  shlink-web:
-    image: shlinkio/shlink-web-client
-    environment:
-      - SHLINK_SERVER_API_KEY=${INITIAL_API_KEY}
-      - SHLINK_SERVER_URL=https://${DEFAULT_DOMAIN}
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+
+# No web client here: the one in Shlink's sample file gives every visitor the
+# API key. https://app.shlink.io is the same page, and keeps the key in the
+# browser of whoever types it.
 
 volumes:
   shlink-data:
