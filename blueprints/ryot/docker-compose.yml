@@ -2,6 +2,7 @@ services:
   ryot-app:
     image: ignisda/ryot:v11.1.0
     environment:
+      - FRONTEND_URL=${FRONTEND_URL}
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@ryot-db:5432/postgres
       - SERVER_ADMIN_ACCESS_TOKEN=${ADMIN_ACCESS_TOKEN}
       - USERS_ALLOW_REGISTRATION=${USERS_ALLOW_REGISTRATION:-true}

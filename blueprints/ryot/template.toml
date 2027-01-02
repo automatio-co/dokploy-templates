@@ -12,6 +12,7 @@ port = 8_000
 host = "${main_domain}"
 
 [config.env]
+FRONTEND_URL = "https://${main_domain}"
 POSTGRES_PASSWORD = "${postgres_password}"
 ADMIN_ACCESS_TOKEN = "${admin_access_token}"
 USERS_ALLOW_REGISTRATION = "true"
