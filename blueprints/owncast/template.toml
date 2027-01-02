@@ -1,6 +1,7 @@
 [variables]
 main_domain = "${domain}"
 admin_password = "${password:32}"
+first_stream_key = "${password:32}"
 
 [config]
 mounts = []
@@ -12,3 +13,4 @@ host = "${main_domain}"
 [config.env]
 OWNCAST_ADMIN_USERNAME = "admin"
 OWNCAST_ADMIN_PASSWORD = "${admin_password}"
+OWNCAST_FIRST_STREAM_KEY = "${first_stream_key}"

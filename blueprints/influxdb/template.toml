@@ -1,9 +1,13 @@
 [variables]
 main_domain = "${domain}"
+admin_password = "${password:32}"
 
 [config]
-env = {}
 mounts = []
+env = [
+  "ADMIN_USER=admin",
+  "ADMIN_PASSWORD=${admin_password}",
+]
 
 [[config.domains]]
 serviceName = "influxdb"

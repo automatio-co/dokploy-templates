@@ -1,8 +1,9 @@
 [variables]
+main_domain = "${domain}"
 postgres_user = "${username}"
 postgres_password = "${password:32}"
 postgres_db = "postgres"
-pgdog_image = "ghcr.io/pgdogdev/pgdog:v0.1.26"
+pgdog_image = "ghcr.io/pgdogdev/pgdog:v0.1.69"
 postgres_image = "postgres:18-alpine"
 
 [[config.mounts]]
@@ -11,6 +12,9 @@ content = """
 [general]
 host = "0.0.0.0"
 port = 6432
+tls_certificate = "/tls/server.crt"
+tls_private_key = "/tls/server.key"
+tls_client_required = true
 
 [[databases]]
 name = "${postgres_db}"
@@ -28,9 +32,10 @@ password = "${postgres_password}"
 """
 
 [config.env]
-POSTGRES_USER = "${postgres_user}"
-POSTGRES_PASSWORD = "${postgres_password}"
+ADMIN_USER = "${postgres_user}"
+ADMIN_PASSWORD = "${postgres_password}"
 POSTGRES_DB = "${postgres_db}"
 PGDOG_IMAGE = "${pgdog_image}"
 POSTGRES_IMAGE = "${postgres_image}"
 RUST_LOG = "info"
+SERVER_HOST = "${main_domain}"

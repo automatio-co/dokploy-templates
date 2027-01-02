@@ -1,7 +1,7 @@
 {
   "id": "postgres-pgdog",
   "name": "PostgreSQL with PgDog",
-  "version": "0.1.26",
+  "version": "0.1.69",
   "description": "PostgreSQL database with PgDog connection pooler, load balancer, and horizontal scaling proxy. A modern alternative to PgBouncer with multi-threading support.",
   "logo": "postgres-pgdog.png",
   "links": {

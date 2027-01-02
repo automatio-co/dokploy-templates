@@ -1,15 +1,41 @@
 services:
+  # Connections from outside are encrypted. This makes the certificate once; a
+  # client has to be told to accept it, because no authority signed it.
+  certificate:
+    image: alpine/openssl:3.5.10
+    restart: "no"
+    environment:
+      - SERVER_HOST=${SERVER_HOST}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /tls/server.crt ]; then
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
+            -subj "/CN=valkey" -addext "subjectAltName=DNS:$$SERVER_HOST" \
+            -keyout /tls/server.key -out /tls/server.crt
+          chown -R 999:1000 /tls
+        fi
+    volumes:
+      - tls:/tls
+
   valkey:
     image: valkey/valkey:9.2.2
     restart: unless-stopped
+    depends_on:
+      certificate:
+        condition: service_completed_successfully
+    ports:
+      # rediss://default:<password>@<server address>:6379
+      - "6379:6379"
     volumes:
       - ../files/valkey.conf:/etc/valkey/valkey.conf
       - valkey-data:/data
+      - tls:/tls:ro
     command: valkey-server /etc/valkey/valkey.conf
     environment:
-      - VALKEY_PASSWORD=${VALKEY_PASSWORD}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     healthcheck:
-      test: ["CMD-SHELL", "valkey-cli -a \"$$VALKEY_PASSWORD\" ping | grep PONG"]
+      test: ["CMD-SHELL", "VALKEYCLI_AUTH=\"$$ADMIN_PASSWORD\" valkey-cli --tls --insecure ping | grep PONG"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -17,4 +43,4 @@ services:
 
 volumes:
   valkey-data: {}
-
+  tls: {}

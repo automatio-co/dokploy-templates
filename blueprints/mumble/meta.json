@@ -1,7 +1,7 @@
 {
   "id": "mumble",
   "name": "Mumble",
-  "version": "latest",
+  "version": "1.5.939",
   "description": "Mumble is an open-source, low-latency, high-quality voice chat software primarily intended for use while gaming.",
   "logo": "mumble.png",
   "links": {
