@@ -21,8 +21,7 @@ ADMIN_PASSWORD = "${admin_password}"
 [[config.mounts]]
 filePath = "startup-scripts/metadata-db-generator.sh"
 content = """
-#!/bin/bash
-
+#!/usr/bin/with-contenv bash
 FILE=/books/metadata.db
 PUID=1000
 PGID=1000
