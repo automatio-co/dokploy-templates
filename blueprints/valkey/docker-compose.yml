@@ -7,7 +7,7 @@ services:
       - valkey-data:/data
     command: valkey-server /etc/valkey/valkey.conf
     environment:
-      - VALKEY_PASSWORD=${VALKEY_PASSWORD}
+      - VALKEY_PASSWORD=${ADMIN_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "valkey-cli -a \"$$VALKEY_PASSWORD\" ping | grep PONG"]
       interval: 10s

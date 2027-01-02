@@ -1,7 +1,7 @@
 {
   "id": "shlink",
   "name": "Shlink",
-  "version": "stable",
+  "version": "5.2.1",
   "description": "URL shortener that can be used to serve shortened URLs under your own domain.",
   "logo": "shlink.svg",
   "links": {

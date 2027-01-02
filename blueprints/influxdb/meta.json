@@ -1,7 +1,7 @@
 {
   "id": "influxdb",
   "name": "InfluxDB",
-  "version": "2.7.10",
+  "version": "2.10.3",
   "description": "InfluxDB 2.7 is the platform purpose-built to collect, store, process and visualize time series data.",
   "logo": "influxdb.png",
   "links": {
