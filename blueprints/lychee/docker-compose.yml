@@ -1,10 +1,66 @@
 services:
+  # Runs once before Lychee is reachable: it prepares the database and makes
+  # the owner's account with a password of its own, so no visitor can take the
+  # gallery first. Later runs find an account and end.
+  setup:
+    image: ghcr.io/lycheeorg/lychee:v8.0.1
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      lychee-mariadb:
+        condition: service_healthy
+    environment:
+      APP_NAME: Lychee
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${app_key}
+      APP_URL: https://${main_domain}
+      APP_FORCE_HTTPS: "true"
+      TRUSTED_PROXIES: "*"
+      PUID: "1000"
+      PGID: "1000"
+      DB_CONNECTION: mysql
+      DB_HOST: lychee-mariadb
+      DB_PORT: "3306"
+      DB_DATABASE: lychee
+      DB_USERNAME: lychee
+      DB_PASSWORD: ${db_password}
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      LYCHEE_ADMIN_USERNAME: ${admin_username}
+      LYCHEE_ADMIN_PASSWORD: ${admin_password}
+    volumes:
+      - lychee-uploads:/app/public/uploads
+      - lychee-logs:/app/storage/logs
+      - lychee-tmp:/app/storage/tmp
+      - lychee-dist:/app/public/dist
+    command:
+      - sh
+      - -c
+      - |
+        users=$$(php -r '
+          require "/app/vendor/autoload.php";
+          $$app = require "/app/bootstrap/app.php";
+          $$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+          echo "users:", App\Models\User::query()->count();
+        ') || exit 1
+        case "$$users" in
+          *users:0)
+            LYCHEE_CREATE_USER_PASSWORD="$$LYCHEE_ADMIN_PASSWORD" php artisan lychee:create_user "$$LYCHEE_ADMIN_USERNAME" ;;
+          *users:*)
+            echo "There is an account already" ;;
+          *)
+            echo "$$users"; exit 1 ;;
+        esac
   lychee:
-    image: ghcr.io/lycheeorg/lychee:v7.13.2
+    image: ghcr.io/lycheeorg/lychee:v8.0.1
     restart: unless-stopped
     depends_on:
       lychee-mariadb:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     expose:
       - "8000"
     environment:
@@ -24,12 +80,14 @@ services:
       DB_USERNAME: lychee
       DB_PASSWORD: ${db_password}
       QUEUE_CONNECTION: database
+      CACHE_STORE: database
     volumes:
       - lychee-uploads:/app/public/uploads
       - lychee-logs:/app/storage/logs
       - lychee-tmp:/app/storage/tmp
+      - lychee-dist:/app/public/dist
   lychee-worker:
-    image: ghcr.io/lycheeorg/lychee:v7.13.2
+    image: ghcr.io/lycheeorg/lychee:v8.0.1
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "true"]
@@ -39,6 +97,8 @@ services:
     depends_on:
       lychee-mariadb:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     environment:
       LYCHEE_MODE: worker
       APP_NAME: Lychee
@@ -57,10 +117,12 @@ services:
       DB_USERNAME: lychee
       DB_PASSWORD: ${db_password}
       QUEUE_CONNECTION: database
+      CACHE_STORE: database
     volumes:
       - lychee-uploads:/app/public/uploads
       - lychee-logs:/app/storage/logs
       - lychee-tmp:/app/storage/tmp
+      - lychee-dist:/app/public/dist
   lychee-mariadb:
     image: mariadb:11.8
     restart: unless-stopped
@@ -80,4 +142,5 @@ volumes:
   lychee-uploads:
   lychee-logs:
   lychee-tmp:
+  lychee-dist:
   lychee-mariadb-data:

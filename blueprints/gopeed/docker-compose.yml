@@ -1,6 +1,6 @@
 services:
   gopeed:
-    image: liwei2633/gopeed:v2.0.0
+    image: liwei2633/gopeed:v2.1.0
     restart: unless-stopped
     environment:
       - GOPEED_USERNAME=${GOPEED_USERNAME}

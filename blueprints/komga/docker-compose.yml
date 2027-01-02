@@ -1,14 +1,52 @@
 services:
+  # Runs once before Komga is reachable: it makes the owner's account with a
+  # password of its own, so no visitor can claim the server first. Later runs
+  # find that done and end.
+  setup:
+    image: gotson/komga:1.30.3
+    restart: "no"
+    environment:
+      TZ: UTC
+      KOMGA_ADMIN_EMAIL: ${KOMGA_ADMIN_EMAIL}
+      KOMGA_ADMIN_PASSWORD: ${KOMGA_ADMIN_PASSWORD}
+    volumes:
+      - komga-config:/config
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        if [ -f /config/.claimed ]; then echo "Komga has an owner already"; exit 0; fi
+        java -Dspring.profiles.include=docker --enable-native-access=ALL-UNNAMED -jar application.jar --spring.config.additional-location=file:/config/ &
+        komga=$$!
+        claim=http://127.0.0.1:25600/api/v1/claim
+        for try in $$(seq 150); do
+          state=$$(curl -s "$$claim") && [ -n "$$state" ] && break
+          sleep 2
+        done
+        case "$$state" in
+          *true*) ;;
+          *false*)
+            curl -sSf -o /dev/null -X POST -H "X-Komga-Email: $$KOMGA_ADMIN_EMAIL" -H "X-Komga-Password: $$KOMGA_ADMIN_PASSWORD" "$$claim" || exit 1 ;;
+          *) echo "Komga did not start"; exit 1 ;;
+        esac
+        kill "$$komga"
+        wait "$$komga"
+        touch /config/.claimed
+        echo "Komga has an owner"
+
   komga:
     image: gotson/komga:1.30.3
     restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     expose:
-      - 25600
+      - "25600"
     environment:
-      - TZ=UTC
+      TZ: UTC
     volumes:
-      - config:/config
-      - ${BOOKS_PATH}:/data
+      - komga-config:/config
+      - komga-books:/data
 
 volumes:
-  config: {}
+  komga-config: {}
+  komga-books: {}
