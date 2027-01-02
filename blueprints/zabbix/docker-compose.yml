@@ -81,7 +81,7 @@ services:
         psql -v ON_ERROR_STOP=1 -v name="$$ZABBIX_ADMIN_USERNAME" -v password="$$ZABBIX_ADMIN_PASSWORD" <<'SQL'
         create extension if not exists pgcrypto;
         update users set passwd = crypt(:'password', gen_salt('bf', 10))
-          where username = :'name' and passwd = crypt('zabbix', passwd);
+          where username = :'name' and replace(passwd, '$$2y$$', '$$2a$$') = crypt('zabbix', replace(passwd, '$$2y$$', '$$2a$$'));
         SQL
 
   zabbix-web-nginx-pgsql:
