@@ -1,18 +1,18 @@
 [variables]
 main_domain = "${domain}"
-postgres_password = "${password}"
+postgres_password = "${password:32}"
+admin_password = "${password:32}"
 
 [config]
-env = [
-  "CODER_ACCESS_URL=",
-  "CODER_HTTP_ADDRESS=0.0.0.0:7080",
-  "POSTGRES_DB=coder",
-  "POSTGRES_USER=coder",
-  "POSTGRES_PASSWORD=${postgres_password}",
-]
 mounts = []
 
 [[config.domains]]
 serviceName = "coder"
 port = 7_080
 host = "${main_domain}"
+
+[config.env]
+CODER_HOST = "${main_domain}"
+POSTGRES_PASSWORD = "${postgres_password}"
+ADMIN_EMAIL = "admin@${main_domain}"
+ADMIN_PASSWORD = "${admin_password}"

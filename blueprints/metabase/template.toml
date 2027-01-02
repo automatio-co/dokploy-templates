@@ -1,14 +1,21 @@
 [variables]
 main_domain = "${domain}"
 postgres_password = "${password:32}"
+encryption_key = "${password:48}"
+admin_password = "${password:32}"
 
 [config]
-env = [
-    "POSTGRES_PASSWORD=${postgres_password}"
-]
 mounts = []
 
 [[config.domains]]
 serviceName = "metabase"
 port = 3_000
 host = "${main_domain}"
+
+[config.env]
+MB_SITE_URL = "https://${main_domain}"
+POSTGRES_PASSWORD = "${postgres_password}"
+MB_ENCRYPTION_SECRET_KEY = "${encryption_key}"
+ADMIN_EMAIL = "admin@${main_domain}"
+# Metabase wants a digit in every password.
+ADMIN_PASSWORD = "K7${admin_password}"
