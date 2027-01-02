@@ -1,9 +1,9 @@
 services:
   migrations:
-    image: mediacms/mediacms:latest
+    image: mediacms/mediacms:latest@sha256:d1ed0321cb9d940a5a57caa02f6d66fd343383a6ef785453d313ed092918db65
     volumes:
-      - mediacms_data:/home/mediacms.io/mediacms/media
-      - mediacms_static:/home/mediacms.io/mediacms/staticfiles
+      - mediacms_data:/home/mediacms.io/mediacms/media_files
+      - mediacms_static:/home/mediacms.io/mediacms/static
     environment:
       ENABLE_UWSGI: 'no'
       ENABLE_NGINX: 'no'
@@ -12,7 +12,7 @@ services:
       ENABLE_CELERY_BEAT: 'no'
       ENABLE_MIGRATIONS: 'yes'
       ADMIN_USER: 'admin'
-      ADMIN_EMAIL: 'admin@localhost'
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       DATABASE_HOST: db
       DATABASE_PORT: 5432
@@ -20,6 +20,9 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       DATABASE_NAME: mediacms
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # One key for all four: each makes its own without it, and sign-ins break.
+      SECRET_KEY: ${SECRET_KEY}
+      FRONTEND_HOST: https://${MEDIACMS_HOST}
       REDIS_HOST: redis
       REDIS_PORT: 6379
     command: "./deploy/docker/prestart.sh"
@@ -31,14 +34,14 @@ services:
         condition: service_healthy
 
   web:
-    image: mediacms/mediacms:latest
+    image: mediacms/mediacms:latest@sha256:d1ed0321cb9d940a5a57caa02f6d66fd343383a6ef785453d313ed092918db65
     deploy:
       replicas: 1
     expose:
       - 80
     volumes:
-      - mediacms_data:/home/mediacms.io/mediacms/media
-      - mediacms_static:/home/mediacms.io/mediacms/staticfiles
+      - mediacms_data:/home/mediacms.io/mediacms/media_files
+      - mediacms_static:/home/mediacms.io/mediacms/static
     environment:
       ENABLE_CELERY_BEAT: 'no'
       ENABLE_CELERY_SHORT: 'no'
@@ -50,16 +53,19 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       DATABASE_NAME: mediacms
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # One key for all four: each makes its own without it, and sign-ins break.
+      SECRET_KEY: ${SECRET_KEY}
+      FRONTEND_HOST: https://${MEDIACMS_HOST}
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
       - migrations
 
   celery_beat:
-    image: mediacms/mediacms:latest
+    image: mediacms/mediacms:latest@sha256:d1ed0321cb9d940a5a57caa02f6d66fd343383a6ef785453d313ed092918db65
     volumes:
-      - mediacms_data:/home/mediacms.io/mediacms/media
-      - mediacms_static:/home/mediacms.io/mediacms/staticfiles
+      - mediacms_data:/home/mediacms.io/mediacms/media_files
+      - mediacms_static:/home/mediacms.io/mediacms/static
     environment:
       ENABLE_UWSGI: 'no'
       ENABLE_NGINX: 'no'
@@ -72,18 +78,21 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       DATABASE_NAME: mediacms
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # One key for all four: each makes its own without it, and sign-ins break.
+      SECRET_KEY: ${SECRET_KEY}
+      FRONTEND_HOST: https://${MEDIACMS_HOST}
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
       - redis
 
   celery_worker:
-    image: mediacms/mediacms:latest
+    image: mediacms/mediacms:latest@sha256:d1ed0321cb9d940a5a57caa02f6d66fd343383a6ef785453d313ed092918db65
     deploy:
       replicas: 1
     volumes:
-      - mediacms_data:/home/mediacms.io/mediacms/media
-      - mediacms_static:/home/mediacms.io/mediacms/staticfiles
+      - mediacms_data:/home/mediacms.io/mediacms/media_files
+      - mediacms_static:/home/mediacms.io/mediacms/static
     environment:
       ENABLE_UWSGI: 'no'
       ENABLE_NGINX: 'no'
@@ -95,6 +104,9 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       DATABASE_NAME: mediacms
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # One key for all four: each makes its own without it, and sign-ins break.
+      SECRET_KEY: ${SECRET_KEY}
+      FRONTEND_HOST: https://${MEDIACMS_HOST}
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
@@ -129,4 +141,3 @@ volumes:
   postgres_data:
   mediacms_data:
   mediacms_static:
-

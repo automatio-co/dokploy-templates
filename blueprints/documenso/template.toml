@@ -1,20 +1,33 @@
 [variables]
 main_domain = "${domain}"
+postgres_password = "${password:32}"
 nextauth_secret = "${base64:32}"
 encryption_key = "${password:32}"
 secondary_encryption_key = "${password:64}"
+signing_passphrase = "${password:32}"
+admin_password = "${password:32}"
 
 [config]
-env = [
-  "DOCUMENSO_HOST=${main_domain}",
-  "DOCUMENSO_PORT=3000",
-  "NEXTAUTH_SECRET=${nextauth_secret}",
-  "NEXT_PRIVATE_ENCRYPTION_KEY=${encryption_key}",
-  "NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY=${secondary_encryption_key}",
-]
 mounts = []
 
 [[config.domains]]
 serviceName = "documenso"
 port = 3_000
 host = "${main_domain}"
+
+[config.env]
+DOCUMENSO_HOST = "${main_domain}"
+POSTGRES_PASSWORD = "${postgres_password}"
+NEXTAUTH_SECRET = "${nextauth_secret}"
+NEXT_PRIVATE_ENCRYPTION_KEY = "${encryption_key}"
+NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY = "${secondary_encryption_key}"
+NEXT_PRIVATE_SIGNING_PASSPHRASE = "${signing_passphrase}"
+ADMIN_EMAIL = "admin@${main_domain}"
+ADMIN_PASSWORD = "${admin_password}"
+ALLOWED_SIGNUP_DOMAINS = "${main_domain}"
+SMTP_HOST = ""
+SMTP_PORT = "587"
+SMTP_USERNAME = ""
+SMTP_PASSWORD = ""
+SMTP_FROM_NAME = "Documenso"
+SMTP_FROM_ADDRESS = "noreply@${main_domain}"

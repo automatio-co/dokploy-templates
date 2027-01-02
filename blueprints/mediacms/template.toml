@@ -2,6 +2,7 @@
 main_domain = "${domain}"
 postgres_password = "${password}"
 admin_password = "${password}"
+secret_key = "${password:64}"
 
 [config]
 mounts = []
@@ -14,4 +15,6 @@ host = "${main_domain}"
 [config.env]
 POSTGRES_PASSWORD = "${postgres_password}"
 ADMIN_PASSWORD = "${admin_password}"
-
+ADMIN_EMAIL = "admin@${main_domain}"
+SECRET_KEY = "${secret_key}"
+MEDIACMS_HOST = "${main_domain}"

@@ -1,7 +1,7 @@
 {
   "id": "coder",
   "name": "Coder",
-  "version": "2.15.3",
+  "version": "v2.39.9",
   "description": "Coder is an open-source cloud development environment (CDE) that you host in your cloud or on-premises.",
   "logo": "coder.svg",
   "links": {

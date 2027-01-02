@@ -12,7 +12,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_HOST: db:5432
       DB_NAME: answer
-      LANGUAGE: en-US
+      LANGUAGE: en_US
       SITE_NAME: Answer
       SITE_URL: https://${DOMAIN}
       CONTACT_EMAIL: ${ADMIN_EMAIL}
