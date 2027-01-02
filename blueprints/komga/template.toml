@@ -1,6 +1,6 @@
 [variables]
 main_domain = "${domain}"
-books_path = "/path/to/books"
+admin_password = "${password:32}"
 
 [config]
 mounts = []
@@ -10,4 +10,5 @@ port = 25600
 host = "${main_domain}"
 
 [config.env]
-BOOKS_PATH = "${books_path}"
+KOMGA_ADMIN_EMAIL = "admin@example.com"
+KOMGA_ADMIN_PASSWORD = "${admin_password}"

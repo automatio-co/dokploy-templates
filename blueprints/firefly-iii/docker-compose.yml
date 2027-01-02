@@ -1,10 +1,65 @@
 services:
+  # Runs once before Firefly III is reachable: it prepares the database and
+  # makes the owner's account with a password of its own, so no visitor can
+  # register first. Later runs find an account and end.
+  setup:
+    image: fireflyiii/core:version-6.7.25
+    restart: "no"
+    depends_on:
+      firefly-iii-db:
+        condition: service_healthy
+    environment:
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${APP_URL}
+      TZ: ${TZ}
+      SITE_OWNER: ${SITE_OWNER}
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE}
+      DEFAULT_LOCALE: ${DEFAULT_LOCALE}
+      DB_CONNECTION: mysql
+      DB_HOST: firefly-iii-db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      FIREFLY_ADMIN_EMAIL: ${FIREFLY_ADMIN_EMAIL}
+      FIREFLY_ADMIN_PASSWORD: ${FIREFLY_ADMIN_PASSWORD}
+    volumes:
+      - firefly-iii-upload:/var/www/html/storage/upload
+    command:
+      - php
+      - -r
+      - |
+        require "/var/www/html/vendor/autoload.php";
+        $$app = require "/var/www/html/bootstrap/app.php";
+        $$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        if (FireflyIII\User::count() > 0) {
+            echo "There is an account already\n";
+            exit(0);
+        }
+        Illuminate\Support\Facades\DB::transaction(function () {
+            $$user = app(FireflyIII\Repositories\User\UserRepositoryInterface::class)->store([
+                "blocked" => false,
+                "blocked_code" => null,
+                "email" => getenv("FIREFLY_ADMIN_EMAIL"),
+                "role" => "owner",
+            ]);
+            $$user->password = Illuminate\Support\Facades\Hash::make(getenv("FIREFLY_ADMIN_PASSWORD"));
+            $$user->save();
+            event(new FireflyIII\Events\Security\System\NewUserRegistered(
+                new FireflyIII\Notifications\Notifiables\OwnerNotifiable(),
+                $$user
+            ));
+        });
+        echo "The owner's account is ready\n";
+
   firefly-iii:
-    image: fireflyiii/core:version-6.6.3
+    image: fireflyiii/core:version-6.7.25
     restart: unless-stopped
     depends_on:
       firefly-iii-db:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     environment:
       APP_KEY: ${APP_KEY}
       APP_URL: ${APP_URL}

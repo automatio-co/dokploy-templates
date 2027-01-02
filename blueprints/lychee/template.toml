@@ -1,13 +1,17 @@
 [variables]
 main_domain = "${domain}"
 db_password = "${password:20}"
+admin_username = "admin"
+admin_password = "${password:32}"
 app_key = "base64:${base64:32}"
 
 [config]
 env = [
   "main_domain=${main_domain}",
   "db_password=${db_password}",
-  "app_key=${app_key}"
+  "app_key=${app_key}",
+  "admin_username=${admin_username}",
+  "admin_password=${admin_password}"
 ]
 mounts = []
 

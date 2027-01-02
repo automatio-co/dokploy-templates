@@ -1,8 +1,8 @@
 {
   "id": "lychee",
   "name": "Lychee",
-  "version": "7.13.2",
-  "description": "Free, open-source photo-management tool to upload, manage and share photos from your own server.",
+  "version": "8.0.1",
+  "description": "Photo gallery: upload your pictures, sort them into albums and share them.",
   "links": {
     "github": "https://github.com/LycheeOrg/Lychee",
     "website": "https://lycheeorg.dev",

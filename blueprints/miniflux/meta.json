@@ -1,9 +1,9 @@
 {
   "id": "miniflux",
   "name": "Miniflux",
-  "version": "2.2.19",
-  "description": "Miniflux is a minimalist and opinionated feed reader for self-hosted RSS and Atom subscriptions.",
-  "logo": "miniflux.svg",
+  "version": "2.3.7",
+  "description": "A fast, plain reader for RSS and Atom feeds: every site you follow on one page, without clutter and without tracking.",
+  "logo": "miniflux.png",
   "links": {
     "github": "https://github.com/miniflux/v2",
     "website": "https://miniflux.app/",
