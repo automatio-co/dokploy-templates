@@ -69,7 +69,9 @@ services:
         start.update_config_file()
         # The proxy in front names each visitor's own address in this header.
         start.set_config_value("trusted_headers", "x-forwarded-for")
-        start.set_config_value("trusted_proxies", "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16")
+        # webtrees 2.2.9 reads /24 as /8 and /20 as /12; with both of each, the
+        # private ranges are right now and once that is mended.
+        start.set_config_value("trusted_proxies", "10.0.0.0/8,10.0.0.0/24,172.16.0.0/12,172.16.0.0/20,192.168.0.0/16")
         # Visitors cannot ask for an account; the owner adds people.
         subprocess.run(["php", "index.php", "site-setting", "USE_REGISTRATION_MODULE", "0"], check=True)
         start.perms()
