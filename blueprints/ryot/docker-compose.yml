@@ -1,10 +1,11 @@
 services:
   ryot-app:
-    image: ignisda/ryot:v7.10
+    image: ignisda/ryot:v10.7.6
 
     environment:
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD}@ryot-db:5432/postgres
       - SERVER_ADMIN_ACCESS_TOKEN=${ADMIN_ACCESS_TOKEN}
+      - USERS_ALLOW_REGISTRATION=${USERS_ALLOW_REGISTRATION}
       - TZ=UTC
       # Optional: Uncomment and set your pro key if you have one
       # - SERVER_PRO_KEY=${SERVER_PRO_KEY}
