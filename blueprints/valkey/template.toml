@@ -3,7 +3,7 @@ valkey_password = "${password:32}"
 
 [config]
 env = [
-  "ADMIN_PASSWORD=${valkey_password}"
+  "VALKEY_PASSWORD=${valkey_password}"
 ]
 
 [[config.mounts]]

@@ -1,10 +1,11 @@
 services:
   mumble-server:
-    image: mumblevoip/mumble-server:latest
+    image: mumblevoip/mumble-server:v1.5.939-1
     restart: unless-stopped
-    expose:
-      - 64738
-      - 64738/udp
+    ports:
+      # People connect to this port with a Mumble app: <server address>:64738
+      - "64738:64738"
+      - "64738:64738/udp"
     volumes:
       - mumble-data:/data
     environment:
