@@ -54,7 +54,8 @@ POSTGRES_PASSWORD="${postgresql_password}"
 APP_TITLE="LibreChat"
 CUSTOM_FOOTER="Made with ❤️ by LibreChat"
 ALLOW_EMAIL_LOGIN="true"
-ALLOW_REGISTRATION="false"
+# The first account is the administrator. Set this to "false" after it.
+ALLOW_REGISTRATION="true"
 ALLOW_SOCIAL_LOGIN="false"
 
 # RAG
@@ -73,7 +74,7 @@ filePath = "librechat.yaml"
 content = """
 ### librechat.yaml configs ###
 
-version: 1.2.8
+version: 1.3.21
 cache: true
 endpoints:
   custom:

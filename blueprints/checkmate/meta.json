@@ -1,7 +1,7 @@
 {
   "id": "checkmate",
   "name": "Checkmate",
-  "version": "latest",
+  "version": "v4.4.0",
   "description": "Checkmate is an open-source, self-hosted tool designed to track and monitor server hardware, uptime, response times, and incidents in real-time with beautiful visualizations.",
   "logo": "checkmate.png",
   "links": {

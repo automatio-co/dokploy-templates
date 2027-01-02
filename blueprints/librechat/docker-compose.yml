@@ -3,7 +3,7 @@
 
 services:
   librechat:
-    image: ghcr.io/danny-avila/librechat-dev:latest
+    image: ghcr.io/librechat-ai/librechat:v0.9.0
     restart: always
     depends_on:
       - mongodb
@@ -12,6 +12,8 @@ services:
       # Server Configuration
       - HOST=0.0.0.0
       - PORT=${PORT:-3080}
+      # One proxy stands in front of it and names the visitor.
+      - TRUST_PROXY=1
       # Domain Configuration
       - DOMAIN_CLIENT=${DOMAIN_CLIENT}
       - DOMAIN_SERVER=${DOMAIN_SERVER}
@@ -30,10 +32,10 @@ services:
       - RAG_PORT=${RAG_PORT:-8000}
       - RAG_API_URL=http://rag_api:${RAG_PORT:-8000}
       # API Keys and Secrets
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-user_provided}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-user_provided}
       - OPENROUTER_KEY=${OPENROUTER_KEY}
-      - GOOGLE_KEY=${GOOGLE_KEY}
+      - GOOGLE_KEY=${GOOGLE_KEY:-user_provided}
       - ENDPOINTS=google,openAI,assistants,azureOpenAI,anthropic
       # ... Additional Endpoints
       # UI
@@ -41,24 +43,25 @@ services:
       - CUSTOM_FOOTER=${CUSTOM_FOOTER:-Made with ❤️ by LibreChat}
       - ALLOW_EMAIL_LOGIN=${ALLOW_EMAIL_LOGIN:-true}
       - ALLOW_SOCIAL_LOGIN=${ALLOW_SOCIAL_LOGIN:-false}
-      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-false}
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-true}
     volumes:
       - type: bind
         source: ../files/librechat.yaml
         target: /app/librechat.yaml
-      - librechat_data:/app/client/public/images
-      - librechat_data:/app/uploads
-      - librechat_data:/app/logs
+      - librechat_images:/app/client/public/images
+      - librechat_uploads:/app/uploads
+      - librechat_logs:/app/logs
+      - librechat_data:/app/data
 
   mongodb:
-    image: mongo
+    image: mongo:8.0.20
     restart: always
     volumes:
       - mongo_data:/data/db
     command: mongod --noauth
 
   meilisearch:
-    image: getmeili/meilisearch:v1.12.3
+    image: getmeili/meilisearch:v1.35.1
     restart: always
     environment:
       - MEILI_HOST=http://meilisearch:7700
@@ -78,7 +81,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   rag_api:
-    image: ghcr.io/danny-avila/librechat-rag-api-dev-lite:latest
+    image: ghcr.io/librechat-ai/librechat-rag-api-dev-lite:latest
     environment:
       - DB_HOST=vectordb
       - VECTOR_DB_TYPE=pgvector
@@ -87,7 +90,8 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-mypassword}
       - RAG_PORT=${RAG_PORT:-8000}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY}
+      # It does not start without one. File search works once a key is set.
+      - RAG_OPENAI_API_KEY=${RAG_OPENAI_API_KEY:-${OPENAI_API_KEY:-not-set}}
       - GOOGLE_KEY=${GOOGLE_KEY}
       - RAG_GOOGLE_API_KEY=${RAG_GOOGLE_API_KEY}
       - JWT_SECRET=${JWT_SECRET}
@@ -107,4 +111,7 @@ volumes:
   mongo_data:
   meili_data:
   postgres_data:
+  librechat_images:
+  librechat_uploads:
+  librechat_logs:
   librechat_data:

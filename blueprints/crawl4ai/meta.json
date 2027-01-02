@@ -1,7 +1,7 @@
 {
   "id": "crawl4ai",
   "name": "Crawl4AI",
-  "version": "0.7.3",
+  "version": "0.9.7",
   "description": "Crawl4AI is a modern AI-powered web crawler with support for screenshots, PDFs, JavaScript execution, and LLM-based extraction. Includes an interactive playground and MCP (Model Context Protocol) integration.",
   "logo": "image.png",
   "links": {

@@ -1,7 +1,7 @@
 {
   "id": "dolibarr",
   "name": "Dolibarr",
-  "version": "21.0.0",
+  "version": "24.0.4",
   "description": "Dolibarr ERP & CRM is a modern software package that helps manage your organization's activities (contacts, quotes, invoices, orders, stocks, agenda, human resources, ecm, manufacturing).",
   "logo": "logo.svg",
   "links": {

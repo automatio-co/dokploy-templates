@@ -1,21 +1,18 @@
 [variables]
 main_domain = "${domain}"
-jwt_secret = "${password:32}" 
+jwt_secret = "${password:64}"
+encryption_key = "${base64:32}"
 
 [config]
+mounts = []
+
 [[config.domains]]
-serviceName = "server"
+serviceName = "checkmate"
 port = 52345
 host = "${main_domain}"
 
 [config.env]
-UPTIME_APP_API_BASE_URL = "http://${main_domain}:52345/api/v1"
-UPTIME_APP_CLIENT_HOST = "http://${main_domain}"
-DB_CONNECTION_STRING = "mongodb://mongodb:27017/uptime_db?replicaSet=rs0"
-REDIS_URL = "redis://redis:6379"
-CLIENT_HOST = "http://${main_domain}"
-JWT_SECRET = "${jwt_secret}" # API key for JWT authentication
-
-[[config.mounts]]
-filePath = "/files/mongo-data"
-content = ""
+DOMAIN = "${main_domain}"
+JWT_SECRET = "${jwt_secret}"
+# Locks the passwords saved in the app. Keep it: without it they cannot be read.
+ENCRYPTION_KEY = "${encryption_key}"

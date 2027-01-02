@@ -1,7 +1,7 @@
 {
   "id": "prometheus",
   "name": "Prometheus",
-  "version": "latest",
+  "version": "v3.17.0",
   "description": "Prometheus is an open-source monitoring and alerting toolkit that collects metrics from your systems. Self-host it on your own server with Dokploy, which deploys Prometheus as a Docker Compose service in a few clicks.",
   "logo": "Prometheus.svg",
   "links": {

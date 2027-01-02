@@ -1,7 +1,7 @@
 {
   "id": "glance",
   "name": "Glance",
-  "version": "latest",
+  "version": "v0.8.9",
   "description": "A self-hosted dashboard that puts all your feeds in one place. Features RSS feeds, weather, bookmarks, site monitoring, and more in a minimal, fast interface.",
   "logo": "glance.png",
   "links": {

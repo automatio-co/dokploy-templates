@@ -1,12 +1,18 @@
 [variables]
 main_domain = "${domain}"
-service_hash = "${hash:32}"
+db_password = "${password:32}"
+admin_password = "${password:24}"
 
 [config]
-env = ["ANSWER_HOST=http://${main_domain}", "SERVICE_HASH=${service_hash}"]
 mounts = []
 
 [[config.domains]]
 serviceName = "answer"
 port = 80
 host = "${main_domain}"
+
+[config.env]
+DOMAIN = "${main_domain}"
+DB_PASSWORD = "${db_password}"
+ADMIN_EMAIL = "admin@${main_domain}"
+ADMIN_PASSWORD = "${admin_password}"

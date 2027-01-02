@@ -1,6 +1,6 @@
 services:
   netdata:
-    image: netdata/netdata:latest
+    image: netdata/netdata:v2.13.2
     restart: unless-stopped
     cap_add:
       - SYS_PTRACE
@@ -23,6 +23,25 @@ services:
       - NETDATA_CLAIM_ROOMS=${NETDATA_CLAIM_ROOMS:-}
     expose:
       - "19999"
+  # netdata has no sign-in of its own, so this one stands in front of it.
+  login:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - netdata
+    environment:
+      - LOGIN_USERNAME=${LOGIN_USERNAME}
+      - LOGIN_PASSWORD=${LOGIN_PASSWORD}
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        LOGIN_HASH=$$(caddy hash-password --bcrypt-cost 11 --plaintext "$$LOGIN_PASSWORD") || exit 1
+        export LOGIN_HASH
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    expose:
+      - 8080
 volumes:
   netdata-config:
   netdata-lib:

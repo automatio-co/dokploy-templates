@@ -1,8 +1,14 @@
 [variables]
 main_domain = "${domain}"
+browserless_token = "${password:32}"
 
 [config]
+mounts = []
+
 [[config.domains]]
 serviceName = "rsshub"
 port = 1200
 host = "${main_domain}"
+
+[config.env]
+BROWSERLESS_TOKEN = "${browserless_token}"

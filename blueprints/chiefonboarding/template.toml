@@ -1,7 +1,7 @@
 [variables]
 main_domain = "${domain}"
-db_password = "${password:16}"
-secret_key = "${password:16}"
+db_password = "${password:32}"
+secret_key = "${password:64}"
 
 [config]
 [[config.domains]]
