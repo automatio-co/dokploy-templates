@@ -2,6 +2,8 @@ services:
   calibre-web:
     image: lscr.io/linuxserver/calibre-web:latest
     restart: unless-stopped
+    # The image runs only start scripts that are marked as programs.
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /custom-cont-init.d && cp /startup-scripts/*.sh /custom-cont-init.d/ && chmod 755 /custom-cont-init.d/*.sh && exec /init"]
     environment:
       - PUID=1000
       - PGID=1000
@@ -14,7 +16,7 @@ services:
     volumes:
       - calibre-config:/config
       - calibre-books:/books
-      - ../files/startup-scripts:/custom-cont-init.d:ro # optional, comment out if you have your own metadata.db file, otherwise it will be created
+      - ../files/startup-scripts:/startup-scripts:ro
 
 volumes:
   calibre-config: {}
